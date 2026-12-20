@@ -1,0 +1,37 @@
+{
+  "model": "Razer DeathAdder V3 Pro",
+  "pids": {
+    "wired": "00B6",
+    "wireless": "00B7"
+  },
+  "updated_at": "2026-12-20",
+  "distributed_binaries": false,
+  "physical_flash_verified": false,
+  "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
+  "official_input": {
+    "name": "DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe",
+    "version": "v2.02.00_r2",
+    "bytes": 4766328,
+    "sha256": "5ed5a01874006c814e74aa4713f3f4b7c71a60a31e0eb856eca89fbc51c0ea14"
+  },
+  "packages": [
+    {
+      "role": "unlock",
+      "name": "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe",
+      "version": "v2.99.00",
+      "bytes": 4754465,
+      "sha256": "ed898f33e0c756b6f384871b8d992c929e43eeeed8b323b69b520505ccab23c0",
+      "physical_flash_verified": false,
+      "notes": "Local unlocked candidate package with p[6]==0x0B guard (430B hook_0b86_dav3pro + 214B replay_dav3pro, 16-slot RAM mode-tail replay; not distributed in this repository)."
+    },
+    {
+      "role": "rollback",
+      "name": "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe",
+      "version": "v2.02.00",
+      "bytes": 4754379,
+      "sha256": "e58504df3c3dc7caa571e4441a5c7e1451d16cc2c8ee77c0746bebb4bd971f7c",
+      "physical_flash_verified": false,
+      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository)."
+    }
+  ]
+}
