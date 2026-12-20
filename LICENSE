@@ -1,16 +1,70 @@
-Non-Commercial Personal Use License
+Non-Commercial Personal Use & Substantive Derivative License
+非商用与实质二次开发许可协议
 
-Copyright (c) 2026 qimosakuyu and contributors
+Copyright (c) 2026 qimosakuyu (https://github.com/qimosakuyu/DeathAdderV3ProFirmwareTools)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
+================================================================================
+中文说明 / Chinese Terms
+================================================================================
+
+特此免费授予任何获得本软件及相关文档文件（下称“本软件”）副本的个人，在严格遵守以下全部条件的前提下，使用、学习、研究、修改界面（UI）及优化底层逻辑的权限：
+
+1. 允许自用与二次开发（Permitted Use & Modification）：
+   - 你可以免费将本软件用于个人自用、学习与技术研究；
+   - 你可以自由修改成自己喜欢的界面（UI），或对本仓库的底层逻辑、算法与功能进行优化和扩展。
+
+2. 严禁任何商业用途（Strictly Non-Commercial）：
+   - 严禁将本软件、其源码、补丁脚本或由其生成的任何二进制产物用于任何形式的商业盈利活动，包括但不限于：直接或间接出售、倒卖、付费代刷/代调、收费整合包、会员付费下载、商业捆绑或任何变相牟利行为。
+
+3. 禁止原样搬运与换皮（Substantive Original Work Required）：
+   - 严禁将本软件原封不动搬运、转载或仅做改名、换图标、微调文案等“换皮”操作后作为自己的项目重新发布；
+   - 如需公开发布基于本软件的衍生作品，必须包含实质性的原创贡献（例如：独立重做的 UI 界面、明显优化的底层逻辑或新增的实质功能），并且必须：
+     a) 在显著位置保留本版权声明、原作者署名（qimosakuyu）及原仓库链接；
+     b) 清晰说明你所做的实质改动；
+     c) 衍生作品须继续遵守同等非商用条款，不得转为闭源商用。
+
+4. 第三方权利与零担保免责（Third-Party Rights & No Warranty）：
+   - 本许可仅适用于作者原创代码与文档，不授予任何硬件厂商（包括但不限于 Razer Inc.）的固件、协议或商标权利。
+   - 本软件按“现状”（AS IS）提供，不附带任何明示或默示担保。修改或刷写硬件固件存在设备变砖、保修失效、功能异常或违反游戏反作弊/赛事规则等风险，一切后果由使用者自行承担。在法律允许的最大范围内，作者及贡献者不对任何直接、间接、附带或后果性损害承担任何责任，亦不承担技术支持或救砖义务。
+
+================================================================================
+English Terms
+================================================================================
+
+Permission is hereby granted, free of charge, to any individual obtaining a copy
 of this software and associated documentation files (the "Software"), to use,
-copy, modify, and study the Software strictly for personal, non-commercial,
-educational, and research purposes, subject to the following conditions:
+study, modify the user interface (UI), and improve the underlying logic of the
+Software, strictly subject to all of the following conditions:
 
-1. Attribution: The above copyright notice and this permission notice shall be
-   included in all copies or substantial portions of the Software.
-2. Non-Commercial: The Software and any compiled artifacts generated from it
-   may NOT be sold, resold, bundled into paid services, or used for any
-   commercial purpose.
-3. No Warranty: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-   EXPRESS OR IMPLIED. YOU ASSUME ALL RISK WHEN FLASHING OR MODIFYING HARDWARE.
+1. Permitted Personal Use & Improvement:
+   You may freely use the Software for personal, educational, and research
+   purposes, customize its UI, and optimize or extend its underlying logic.
+
+2. Strictly Non-Commercial:
+   The Software, its source code, scripts, documentation, and any binaries or
+   artifacts generated from it may NOT be sold, resold, bundled into paid
+   products or services (including paid flashing/tuning services, paywalled
+   packs, or commercial redistribution), or exploited for any commercial gain.
+
+3. No Verbatim Reposting or Reskinning (Substantive Modification Required):
+   You may NOT redistribute the Software verbatim, mirror it as your own work,
+   or republish a mere reskin (such as renaming, swapping icons, or trivial text
+   edits). Any public derivative work MUST incorporate substantive original
+   improvements (such as a genuinely redesigned UI, meaningful new features, or
+   core logic optimizations) AND must:
+   (a) retain this copyright notice, clear attribution to qimosakuyu, and a
+       direct link to the original repository;
+   (b) clearly describe the substantive modifications made; and
+   (c) remain under equivalent non-commercial terms (no closed-source or
+       commercial relicensing).
+
+4. Third-Party Rights & No Warranty:
+   This license covers only original source code and documentation authored in
+   this repository and grants no rights to any third-party vendor firmware or
+   trademarks. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, SAFETY, OR
+   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+   FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY—INCLUDING HARDWARE BRICKING,
+   VOIDED WARRANTY, DATA LOSS, OR ANTI-CHEAT/TOURNAMENT PENALTIES—ARISING FROM
+   THE USE OF THE SOFTWARE. YOU ASSUME ALL RISK.

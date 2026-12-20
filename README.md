@@ -12,7 +12,7 @@
 - **Sensor / 传感器**: Focus Pro 30K (PAW3950)
 - **Stock Base / 官方基线**: v2.02.00_r2
 - **Companion Driver / 配套驱动**: https://github.com/qimosakuyu/RazerConfig
-- **License / 协议**: 开源工具脚本，严禁商用倒卖
+- **License / 协议**: 自定义非商用与实质二次开发协议（可自用、可改 UI/优化底层，严禁商用与原样搬运换皮，详见 [LICENSE](./LICENSE)）
 
 ## 核心解锁功能速览 / Key Features at a Glance
 
