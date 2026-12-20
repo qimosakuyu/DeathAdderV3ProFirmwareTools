@@ -7,7 +7,7 @@
 - 0B:86 钩子：0x20012168 (424/546 B)
 - 模式切换回放：0x20012464 (214/536 B)
 - 持久化 SRAM：0x2003F000 (D3P2)（16 槽位，支持 op=1 写入/op=2 读取/op=3 清空/op=4 查询）
-- 兼容性提示：RazerConfig v1.0.6 已原生开启 DEV_SPI_ALLOW，刷完即用。
+- 兼容性提示：RazerConfig v1.0.7 已原生开启 DEV_SPI_ALLOW，刷完即用。
 
 ## 成品与校验
 - 解放包：DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe（门禁版本 2.99.00，SHA-256：88c6b8a7d66841e7e9fc3392c2ab08ead18a8a1724505af65675bcd5d725249c）
