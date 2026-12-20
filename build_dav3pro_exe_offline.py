@@ -1,0 +1,179 @@
+"""Offline builder & verifier for DeathAdder V3 Pro (00B7/00B6, v2.02.00_r2):
+  - Unlock EXE:  DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe
+      (M0/M1 compacted, M2/M3 untouched stock, hook_0b86_dav3pro + replay_dav3pro installed, DevFWVer2=2.99.00)
+  - Rollback EXE: DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe
+      (Dev1 & Dev2 100% unmodified stock, DevFWVer2=9.99.99)
+Does NOT run any updater, does NOT touch hardware, refuses to overwrite official input.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+from pathlib import Path
+import struct
+import sys
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT / "stage10" / "v2_dispatch"), str(ROOT / "stage3")]
+
+from build_v2_rollback_offline import (
+    ZIP_LEN_OFFSET,
+    ZIP_START_OFFSET,
+    calc_pe_checksum,
+    decode_ihex,
+    parse_dotnet_resources,
+)
+from test_dav3pro_dispatch import (
+    BASE,
+    OFFICIAL_EXE,
+    SIZE,
+    build_patched_image,
+)
+
+UPGRADE_GATE_VER = "2.99.00"
+ROLLBACK_GATE_VER = "9.99.99"
+STOCK_VER = "2.02.00"
+DESKTOP = Path(r"C:\Users\Administrator\Desktop")
+
+
+def format_ihex_record(addr: int, kind: int, payload: bytes) -> str:
+    rec = bytes([len(payload), (addr >> 8) & 0xFF, addr & 0xFF, kind]) + payload
+    csum = (-sum(rec)) & 0xFF
+    return ":" + (rec + bytes([csum])).hex().upper()
+
+
+def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: bytes | None, new_gate_ver: str) -> tuple[bytes, int]:
+    entries = parse_dotnet_resources(res_bytes)
+    dev2_ver = entries["DevFWVer2"]
+    assert dev2_ver["val"] == STOCK_VER and len(new_gate_ver) == dev2_ver["str_len"], "gate ver mismatch"
+
+    res_mut = bytearray(res_bytes)
+    so = dev2_ver["str_offset"]
+    res_mut[so : so + len(new_gate_ver)] = new_gate_ver.encode("utf-8")
+
+    patched_lines = 0
+    if dev2_new is not None:
+        old_items = sorted(
+            (int(k[len("Dev2FWLine") :]), entries[k])
+            for k in entries
+            if k.startswith("Dev2FWLine") and k[len("Dev2FWLine") :].isdigit()
+        )
+        cur_base = 0
+        for _, ent in old_items:
+            line = ent["val"]
+            rec = bytes.fromhex(line.strip()[1:])
+            n, addr, kind, payload = rec[0], int.from_bytes(rec[1:3], "big"), rec[3], rec[4:-1]
+            if kind == 2:
+                cur_base = int.from_bytes(payload, "big") << 4
+                continue
+            if kind == 4:
+                cur_base = int.from_bytes(payload, "big") << 16
+                continue
+            if kind != 0:
+                continue
+            va = cur_base + addr
+            if base_va <= va < base_va + len(dev2_new):
+                new_payload = dev2_new[va - base_va : va - base_va + n]
+                if new_payload != payload:
+                    new_line = format_ihex_record(addr, 0, new_payload)
+                    assert len(new_line) == ent["str_len"], "HEX line len mismatch"
+                    res_mut[ent["str_offset"] : ent["str_offset"] + ent["str_len"]] = new_line.encode("ascii")
+                    patched_lines += 1
+        assert patched_lines > 0, "no Dev2FWLine patched"
+    return bytes(res_mut), patched_lines
+
+
+def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str) -> dict:
+    assert official_exe.is_file(), f"Missing {official_exe}"
+    assert official_exe.resolve() != output_exe.resolve(), "Refusing to overwrite official EXE"
+
+    raw = official_exe.read_bytes()
+    orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
+    old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
+    res_bytes = old_zip.read("DeviceUpdater.resources")
+    entries = parse_dotnet_resources(res_bytes)
+
+    off_dev1 = decode_ihex(entries, "Dev1FWLine")
+    off_dev2 = decode_ihex(entries, "Dev2FWLine")
+    assert len(off_dev2) == SIZE
+
+    expected_dev2 = off_dev2 if dev2_target is None else dev2_target
+    new_res, patched_lines = patch_dotnet_resources_in_place(res_bytes, BASE, dev2_target, gate_ver)
+
+    zbuf = io.BytesIO()
+    with zipfile.ZipFile(zbuf, "w") as nz:
+        for info in old_zip.infolist():
+            data = new_res if info.filename == "DeviceUpdater.resources" else old_zip.read(info.filename)
+            zi = zipfile.ZipInfo(filename=info.filename, date_time=info.date_time)
+            zi.compress_type = info.compress_type
+            zi.external_attr = info.external_attr
+            nz.writestr(zi, data, compress_type=info.compress_type)
+    zip_bytes = zbuf.getvalue()
+
+    sfx_mut = bytearray(raw[:ZIP_START_OFFSET])
+    struct.pack_into("<Q", sfx_mut, ZIP_LEN_OFFSET, len(zip_bytes))
+    pe_off, = struct.unpack_from("<I", sfx_mut, 0x3C)
+    opt_magic, = struct.unpack_from("<H", sfx_mut, pe_off + 24)
+    assert opt_magic in (0x10B, 0x20B)
+    dd_off = pe_off + 24 + (96 if opt_magic == 0x10B else 112)
+    struct.pack_into("<II", sfx_mut, dd_off + 4 * 8, 0, 0)
+
+    final_exe = bytearray(sfx_mut) + zip_bytes
+    csum_off = pe_off + 24 + 64
+    struct.pack_into("<I", final_exe, csum_off, calc_pe_checksum(final_exe))
+
+    tmp_out = output_exe.with_name(f".{output_exe.name}.{os.getpid()}.tmp")
+    try:
+        tmp_out.write_bytes(final_exe)
+        rb = tmp_out.read_bytes()
+        assert calc_pe_checksum(rb) == struct.unpack_from("<I", rb, csum_off)[0], "PE CheckSum mismatch"
+        assert struct.unpack_from("<II", rb, dd_off + 32) == (0, 0), "Cert table not zeroed"
+        rb_zip_len, = struct.unpack_from("<Q", rb, ZIP_LEN_OFFSET)
+        assert rb_zip_len == len(zip_bytes), "ZIP len mismatch"
+        rb_zip = zipfile.ZipFile(io.BytesIO(rb[ZIP_START_OFFSET : ZIP_START_OFFSET + rb_zip_len]), "r")
+        assert rb_zip.testzip() is None, "ZIP CRC failed"
+        rb_entries = parse_dotnet_resources(rb_zip.read("DeviceUpdater.resources"))
+        assert rb_entries["DevFWVer2"]["val"] == gate_ver, "DevFWVer2 mismatch"
+        assert rb_entries["DevFWVer1"]["val"] == STOCK_VER, "DevFWVer1 altered"
+        assert decode_ihex(rb_entries, "Dev1FWLine") == off_dev1, "Dev1 altered"
+        rb_dev2 = decode_ihex(rb_entries, "Dev2FWLine")
+        assert rb_dev2 == expected_dev2, "Dev2 mismatch"
+        diffs = sum(1 for a, b in zip(off_dev2, rb_dev2) if a != b)
+        os.replace(tmp_out, output_exe)
+        return {
+            "path": str(output_exe),
+            "size": len(rb),
+            "sha256": hashlib.sha256(rb).hexdigest(),
+            "gate_ver": gate_ver,
+            "patched_lines": patched_lines,
+            "dev2_diff_bytes": diffs,
+            "dev2_sha256": hashlib.sha256(rb_dev2).hexdigest(),
+        }
+    finally:
+        if tmp_out.exists():
+            tmp_out.unlink()
+
+
+def main() -> None:
+    raw = OFFICIAL_EXE.read_bytes()
+    orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
+    old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
+    entries = parse_dotnet_resources(old_zip.read("DeviceUpdater.resources"))
+    stock_dev2 = decode_ihex(entries, "Dev2FWLine")
+    patched_dev2, _, _, _ = build_patched_image(stock_dev2)
+
+    unlock_out = DESKTOP / f"DeathAdderV3Pro_00B700B6_Unlock_v{UPGRADE_GATE_VER}.exe"
+    rollback_out = DESKTOP / f"DeathAdderV3Pro_00B700B6_Rollback_v{STOCK_VER}.exe"
+
+    r_unlock = build_sfx(OFFICIAL_EXE, unlock_out, patched_dev2, UPGRADE_GATE_VER)
+    r_roll = build_sfx(OFFICIAL_EXE, rollback_out, None, ROLLBACK_GATE_VER)
+    print("UNLOCK  :", r_unlock)
+    print("ROLLBACK:", r_roll)
+    print("DAV3PRO_EXES_VERIFIED_OK")
+
+
+if __name__ == "__main__":
+    main()
