@@ -10,7 +10,7 @@
 
 ## 硬件与固件信息 / Hardware & Firmware Info
 
-- **Model / 型号**: Razer DeathAdder V3 Pro（炼狱蝰蛇 V3 Pro，USB 0x00B6 / 无线 0x00B7）
+- **Model / 型号**: Razer DeathAdder V3 Pro（炼狱蝰蛇 V3 Pro，USB `0x00B6` / 无线 `0x00B7`，兼容变体 / HyperPolling 8K 接收器 `0x00C2` / `0x00C3`）
 - **Sensor / 传感器**: Focus Pro 30K (PAW3950)
 - **Stock Base / 官方基线**: v2.02.00_r2
 - **Companion Driver / 配套驱动**: https://github.com/qimosakuyu/RazerConfig
