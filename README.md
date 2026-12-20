@@ -24,7 +24,7 @@
 - **静止微动死区 3 档 / Static Deadzone（`06:6B`）**: 可选全关 Raw（0x00）、轻度原厂（0x20）、强防震（0x3F）。
 - **高 DPI 平滑（波纹控制）4 档 / High-DPI Smoothing（`0D:4F`）**: 可选全关 Raw（0x00）、轻度原厂（0x80）、中度（0x81）、重度（0x82），中低 DPI 建议全关。
 - **动态降频抑制 / CPI Downshift Disable（`05:44` bit6）**: 禁止低速移动时自动降频，慢速微调与高速甩枪手感一致。
-- **硬件移动同步 / Motion Sync（`0D:48` bit0）**、**直线修正 / Angle Snapping（`00:56`）**、**禁用传感器休眠 / Disable Rest（`00:40` bit7）**: 全部支持实时开关（1000Hz 下开 Motion Sync 理论多约 0.5ms 延迟，配 HyperPolling 8K 接收器跑 8K 仅约 0.06ms）。
+- **硬件移动同步 / Motion Sync（`0D:48` bit0）**、**直线修正 / Angle Snapping（`00:56`）**、**禁用传感器休眠 / Disable Rest（`00:40` bit7）**: 全部支持实时开关（1000Hz 下开 Motion Sync 平均多约 0.5ms（最坏 1.0ms），配 8K 接收器跑 8000Hz 平均仅约 0.06ms（最坏 0.125ms））。
 
 详细寄存器实值、全部档位对比、大白话手感说明及中英刷写/回滚步骤，请直接查看 [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)。
 

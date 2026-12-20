@@ -31,8 +31,8 @@
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
 - **开了有什么用（ON）**: 传感器每次采样都对齐 USB/无线轮询节拍，慢速跟枪和横向微调的轨迹极其均匀平滑，消除采样与回报错位带来的微抖。
 - **关了有什么用（OFF）**: 传感器按自身自由频率出数，主机来查直接拿最新值，理论极限延迟少约半个轮询周期。
-- **大白话体感**: 1000Hz 原装接收器下开启 Motion Sync 理论多约 0.5ms 延迟；搭配 HyperPolling 8K 接收器跑 4000Hz/8000Hz 时仅约 0.06ms–0.125ms，几乎无感。 追求跟枪稳就开，追求极限低延迟或习惯无同步原生手感就关。
-- **English**: Locks SPI frame sampling to USB SOF / 2.4GHz RF polling intervals (`0D:48` bit0) for smoother tracking at the cost of up to half a polling interval (~0.5ms at 1000Hz, ~0.06ms at 8000Hz).
+- **大白话体感**: 1000Hz 原装接收器下开启 Motion Sync 理论平均多约 0.5ms（最坏 1.0ms）；搭配 HyperPolling 8K 接收器跑 8000Hz 时平均仅约 0.06ms（最坏 0.125ms），几乎无感。 追求跟枪稳就开，追求极限低延迟或习惯无同步原生手感就关。
+- **English**: Locks SPI frame sampling to USB SOF / 2.4GHz RF polling intervals (`0D:48` bit0) for smoother tracking at the cost of up to half a polling interval (~0.5ms avg / 1.0ms max at 1000Hz; ~0.06ms avg / 0.125ms max at 8000Hz).
 
 ### 2.4 动态降频抑制 / CPI Downshift Disable（`05:44` bit6，默认 / 关闭）
 - **默认（`0x00`）**: 允许传感器在低速微动时按原厂策略动态下调内部采样/跟踪倍率以省电。
