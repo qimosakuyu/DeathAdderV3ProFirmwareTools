@@ -3,6 +3,7 @@ Strictly offline: never runs any updater EXE, never touches USB/HID hardware.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import pathlib
@@ -23,14 +24,12 @@ from unicorn.arm_const import (
 )
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-sys.path[:0] = [str(ROOT / "stage10" / "v2_dispatch")]
-from build_v2_rollback_offline import parse_dotnet_resources
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from sfx_utils import parse_dotnet_resources, resolve_stock_exe, resolve_tool
 
-OFFICIAL_EXE = pathlib.Path(
-    r"C:\Users\Administrator\Downloads\ViperV4Pro_00E600E5_FirmwareUpdater_v1.04.01等13项文件\DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe"
-)
-ZIG_EXE = pathlib.Path(r"C:\Users\Administrator\Documents\ChatGPT\达妮娅\.compiler\ziglang\zig.exe")
+OFFICIAL_EXE = resolve_stock_exe("DAV3PRO_STOCK", "DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe")
+ZIG_EXE = resolve_tool("ZIG_EXE", "zig")
 
 BASE = 0x20010000
 SIZE = 0x14ED0
@@ -338,6 +337,15 @@ def verify_xor(resp: bytes) -> bool:
 
 
 def main() -> None:
+    global OFFICIAL_EXE, ZIG_EXE
+    ap = argparse.ArgumentParser(description="Offline Unicorn verification for DeathAdder V3 Pro 0B:86")
+    ap.add_argument("--official", default=None, help="Path to stock DeathAdder V3 Pro v2.02.00_r2 updater EXE")
+    ap.add_argument("--zig", default=None, help="Path to zig executable (or set ZIG_EXE)")
+    args = ap.parse_args()
+    if args.official:
+        OFFICIAL_EXE = pathlib.Path(args.official)
+    if args.zig:
+        ZIG_EXE = pathlib.Path(args.zig)
     stock = load_dev2()
     patched, windows, hook_code, replay_code = build_patched_image(stock)
     print(f"COMPILED hook_0b86_dav3pro.c (-Oz): {len(hook_code)}/{windows[0]['spare']} B @ 0x{windows[0]['cave']:X} sha256={hashlib.sha256(hook_code).hexdigest()}")
