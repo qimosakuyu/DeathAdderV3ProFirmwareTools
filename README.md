@@ -18,7 +18,8 @@
 
 ## 核心解锁功能速览 / Key Features at a Glance
 
-- **0B:86 实时 SPI 通道 + RAM 16 槽重放 / 0B:86 Livehook + 16-Slot RAM Replay**: 在原厂固件挂载安全 SPI 读写钩子，搭配 RazerConfig v1.0.7+ 解锁 PAW3950 全部 8 项底层传感器高级控制；切换 DPI/回报率自动重放不掉配置（彻底关电源断电后恢复原厂，打开驱动一键写回；不含毒蝰 V3 Pro 专属硬件帧同步）。
+- **0B:86 实时 SPI 通道 + RAM 16 槽重放 / 0B:86 Livehook + 16-Slot RAM Replay**: 在原厂固件挂载安全 SPI 读写钩子，搭配 RazerConfig v1.0.7+ 解锁 PAW3950 全部 8 项底层传感器高级控制；切换 DPI/回报率自动重放不掉配置。
+- **满血硬件帧同步引擎 / Full Hardware Frame Sync Engine（`framesync_dav3pro.c`）**: 基于 100% 无损压缩原位腾出 4.25 KB 空间（镜像总长 85,712 B 不变），完整移植硬件 `GPIOTE (P1.00) + PPI CH8 + TIMER4 CC1/CC2` 边沿捕获、1K/2K/4K + Opt-In 8K 锁相环、D=1/D=2 1/4 比例阻尼、`IDLE_HOLD` 4 边沿滞回、Bank-0 防砖隔离、`07:42` 读前快照（`0x2003FF80`）与完整 `0B:86`（`0x10/0x11/0x12`）25 字节遥测；冷启动默认关闭。
 - **传感器扫描帧率 8 档预设 / 8 Sensor FPS Presets（`07:42 / 06:53 / 06:62`）**: 可选 20,000 FPS、13,000 FPS 候选、动态、出厂高帧及 4 个原厂运行时模式表，按需在极速跟手与无线续航间切换。
 - **落地响应 4 档 / Landing Response（`0C:4D + 18:54`）**: 可选 6.25 ms 极短、12.5 ms 适中、450 ms 原厂、固件高 CPI（0x10），低敏频繁抬鼠落回垫子秒跟手。
 - **静止微动死区 3 档 / Static Deadzone（`06:6B`）**: 可选全关 Raw（0x00）、轻度原厂（0x20）、强防震（0x3F）。
@@ -34,8 +35,12 @@
 - **步骤 1（自备官方原版）**：前往[雷蛇官方支持页](https://mysupport.razer.com)搜索并下载 `DeathAdder V3 Pro` 官方原版升级器 `v2.02.00_r2`。
 - **步骤 2（本地合成解锁包与回滚包）**：
 ```powershell
+# 满血硬件帧同步版（需 ARM GCC 14.2.1 + unicorn）：
+python build_dav3pro_framesync.py --official ".\DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe" --out-dir ".\out"
+python test_dav3pro_framesync.py
+
+# 基础 0B:86 解锁版：
 python build_dav3pro_exe_offline.py --official ".\DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe" --out-dir ".\out"
-# （可选）运行离线 Unicorn 仿真测试（需先 pip install unicorn）：
 python test_dav3pro_dispatch.py
 ```
 - **步骤 3（核对 SHA-256）**：
