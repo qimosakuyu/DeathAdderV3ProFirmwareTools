@@ -88,6 +88,7 @@ STOCK_VER = "2.02.00"
 INTERNAL_VER_VA = 0x20024226       # read directly by 00:81 & 00:87
 INTERNAL_VER_STOCK = bytes([2, 2, 0])
 INTERNAL_VER_PATCHED = bytes([2, 99, 0])  # v2.99.00 matches UPGRADE_GATE_VER
+TXPOWER_PATCH_VAS = (0x20017AB8, 0x20022C90)  # movs r1, #4 (04 21) -> #8 (08 21) for +8 dBm RADIO->TXPOWER
 
 
 def encode_bl(src: int, dst: int) -> bytes:
@@ -450,7 +451,7 @@ def _build_loop_d3() -> bytes:
     return bytes(code)
 
 
-def build_framesync_image(stock_img: bytes) -> tuple[bytes, dict]:
+def build_framesync_image(stock_img: bytes, *, txpower8: bool = False) -> tuple[bytes, dict]:
     assert len(stock_img) == SIZE
     blob, offsets = build_lossless_blob(stock_img)
     sections, symbols, _ = compile_framesync_elf()
@@ -522,6 +523,12 @@ def build_framesync_image(stock_img: bytes) -> tuple[bytes, dict]:
     assert mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] == INTERNAL_VER_STOCK
     mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] = INTERNAL_VER_PATCHED
 
+    # 7. Optional +8 dBm RADIO->TXPOWER unlock (stock +4 dBm -> +8 dBm)
+    if txpower8:
+        for va in TXPOWER_PATCH_VAS:
+            assert mut[va - BASE : va - BASE + 2] == b"\x04\x21", f"TXPOWER drift @ {va:#x}"
+            mut[va - BASE : va - BASE + 2] = b"\x08\x21"
+
     assert len(mut) == SIZE
     meta = {
         "blob_len": len(blob),
@@ -538,6 +545,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Build DeathAdder V3 Pro full hardware Frame Sync firmware EXE")
     ap.add_argument("--official", default=None, help="Path to stock DeathAdder V3 Pro v2.02.00_r2 updater EXE")
     ap.add_argument("--out-dir", default=None, help="Output directory (default: ./out)")
+    ap.add_argument("--txpower8", action="store_true", help="Unlock nRF52840 RADIO->TXPOWER from +4 dBm to +8 dBm")
     args = ap.parse_args()
 
     from build_dav3pro_exe_offline import build_sfx
@@ -545,10 +553,11 @@ def main() -> None:
     official_exe = resolve_stock_exe("DAV3PRO_STOCK", OFFICIAL_FILENAME, args.official)
     out_dir = resolve_out_dir(HERE, args.out_dir)
     stock_dev2 = load_stock_dev2(official_exe)
-    patched_dev2, meta = build_framesync_image(stock_dev2)
+    patched_dev2, meta = build_framesync_image(stock_dev2, txpower8=args.txpower8)
     print("BUILD META:", meta)
 
-    fs_out = out_dir / f"DeathAdderV3Pro_00B700B6_FrameSync_v{UPGRADE_GATE_VER}.exe"
+    tag = "_MaxRF8dBm" if args.txpower8 else ""
+    fs_out = out_dir / f"DeathAdderV3Pro_00B700B6_FrameSync{tag}_v{UPGRADE_GATE_VER}.exe"
     rb_out = out_dir / f"DeathAdderV3Pro_00B700B6_Rollback_v{STOCK_VER}.exe"
     r_fs = build_sfx(official_exe, fs_out, patched_dev2, UPGRADE_GATE_VER)
     r_rb = build_sfx(official_exe, rb_out, None, ROLLBACK_GATE_VER)
