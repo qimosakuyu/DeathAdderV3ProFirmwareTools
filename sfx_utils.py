@@ -67,7 +67,7 @@ def decode_ihex(entries: dict, prefix: str) -> bytes:
     mem = {}
     base = 0
     for _, line in items:
-        rec = bytes.fromhex(line.strip()[1:])
+        s = line.strip(); assert s.startswith(":"); rec = bytes.fromhex(s[1:]); assert (sum(rec) & 0xFF) == 0
         addr = int.from_bytes(rec[1:3], "big")
         kind = rec[3]
         payload = rec[4:-1]

