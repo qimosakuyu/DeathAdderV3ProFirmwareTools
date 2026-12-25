@@ -2,7 +2,7 @@
   "model": "炼狱蝰蛇 V3 Pro (00B7/00B6)",
   "stock_base": "v2.02.00_r2",
   "sensor": "Focus Pro 30K (PAW3950)",
-  "verification": "Unicorn 11/11 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
+  "verification": "Unicorn 12/12 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
   "files": {
     "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe": {
       "size_bytes": 4754465,

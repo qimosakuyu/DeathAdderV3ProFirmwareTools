@@ -22,7 +22,7 @@
       "bytes": 4754465,
       "sha256": "ed898f33e0c756b6f384871b8d992c929e43eeeed8b323b69b520505ccab23c0",
       "physical_flash_verified": false,
-      "notes": "Local unlocked candidate package with p[6]==0x0B guard (430B hook_0b86_dav3pro + 214B replay_dav3pro, 16-slot RAM mode-tail replay; not distributed in this repository)."
+      "notes": "Local unlocked candidate package with p[6]==0x0B guard (514B hook_0b86_dav3pro + 210B replay_dav3pro, 16-slot RAM mode-tail replay; not distributed in this repository)."
     },
     {
       "role": "rollback",
