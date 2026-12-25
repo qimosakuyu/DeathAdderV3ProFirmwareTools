@@ -55,9 +55,10 @@ void overlay(void) {
     /* op=3 CLEAR / op=4 QUERY */
     if (op == 3u || op == 4u) {
         if (op == 3u) {
+            ram[2] = 0u;
+            __asm__ volatile("" ::: "memory");
             ram[0] = PERSIST_MAGIC1;
             ram[1] = PERSIST_MAGIC2;
-            ram[2] = 0u;
             cnt = 0u;
         }
         p[8]  = 0xAAu;
@@ -81,11 +82,7 @@ void overlay(void) {
     uint32_t slot = PERSIST_MAX;
     uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
     if (op == 1u) {
-        if (!valid) {
-            ram[0] = PERSIST_MAGIC1;
-            ram[1] = PERSIST_MAGIC2;
-            ram[2] = 0u;
-        } else {
+        if (valid) {
             for (uint32_t i = 0u; i < cnt; i++) {
                 if ((ram[3u + i] & 0xFFFF00u) == key) {
                     slot = i;
@@ -113,6 +110,9 @@ void overlay(void) {
         } else {
             ram[3u + slot] = key | (uint32_t)val;
         }
+        __asm__ volatile("" ::: "memory");
+        ram[0] = PERSIST_MAGIC1;
+        ram[1] = PERSIST_MAGIC2;
     }
     uint8_t rb = (uint8_t)STOCK_SPI_READ(reg);
 
