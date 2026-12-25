@@ -920,83 +920,55 @@ void dav3_0b86_overlay(void) {
         STOCK_0B_HANDLER();
         return;
     }
-
     uint8_t op = pkt[8];
     if (op >= 0x10U) {
         uint32_t st = fs_cmd_handler((uint8_t *)&pkt[8]);
         if (st != 2U) pkt[0] = (uint8_t)st;
         return;
     }
-
-    uint8_t data_size = pkt[5];
-    uint8_t bank = pkt[9];
-    uint8_t reg  = pkt[10];
-    uint8_t val  = pkt[11];
-
-    if (data_size != 4U || op < 1U || op > 4U) {
-        pkt[0] = 5U;
-        return;
-    }
-
+    uint8_t bank = pkt[9], reg = pkt[10], val = pkt[11];
+    if (pkt[5] != 4U || (uint8_t)(op - 1U) > 3U) { pkt[0] = 5U; return; }
     volatile uint32_t *ram = PERSIST_RAM_BASE;
-    uint32_t valid = (ram[0] == PERSIST_MAGIC1 && ram[1] == PERSIST_MAGIC2 && ram[2] <= PERSIST_MAX);
-    uint32_t cnt = valid ? ram[2] : 0U;
-
-    if (op == 3U || op == 4U) {
+    uint32_t cnt = (ram[0] == PERSIST_MAGIC1 && ram[1] == PERSIST_MAGIC2 && ram[2] <= PERSIST_MAX) ? ram[2] : 0U;
+    if (op >= 3U) {
         if (op == 3U) {
+            ram[2] = 0U;
+            __asm__ volatile("" ::: "memory");
             ram[0] = PERSIST_MAGIC1;
             ram[1] = PERSIST_MAGIC2;
-            ram[2] = 0U;
             cnt = 0U;
         }
-        bank = 0U;
-        reg = 0U;
-        val = (uint8_t)cnt;
+        bank = 0U; reg = 0U; val = (uint8_t)cnt;
         goto reply_ok;
     }
-
-    if (bank > 0x18U || reg >= 0x7FU || (op == 2U && val != 0U)) {
-        pkt[0] = 5U;
-        return;
-    }
-
-    if (*STK_SPI_BUSY_ADDR != 0U) {
-        pkt[0] = 3U;
-        pkt[8] = 0xBBU;
-        return;
-    }
-
-    uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
-    uint32_t slot = cnt;
+    if (bank > 0x18U || reg >= 0x7FU || (op == 2U && val != 0U)) { pkt[0] = 5U; return; }
+    uint8_t err = 0xBBU;
+    if (*STK_SPI_BUSY_ADDR != 0U) goto fail3;
+    uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8), slot = cnt;
     if (op == 1U) {
         for (uint32_t i = 0U; i < cnt; i++) {
-            if ((ram[3U + i] & 0xFFFF00U) == key) {
-                slot = i;
-                break;
-            }
+            if ((ram[3U + i] & 0xFFFF00U) == key) { slot = i; break; }
         }
-        if (slot >= PERSIST_MAX) {
-            pkt[0] = 3U;
-            pkt[8] = 0xEEU;
-            return;
-        }
+        err = 0xEEU;
+        if (slot >= PERSIST_MAX) goto fail3;
     }
-
-    if (bank != 0U) STOCK_SPI_WRITE(0x7FU, bank);
+    if (bank) STOCK_SPI_WRITE(0x7FU, bank);
     if (op == 1U) STOCK_SPI_WRITE(reg, val);
     uint8_t got = (uint8_t)STOCK_SPI_READ(reg);
-    if (bank != 0U) STOCK_SPI_WRITE(0x7FU, 0U);
-
+    if (bank) STOCK_SPI_WRITE(0x7FU, 0U);
     if (op == 1U) {
-        ram[0] = PERSIST_MAGIC1;
-        ram[1] = PERSIST_MAGIC2;
+        err = 0xDDU;
+        if (got != val) goto fail3;
         ram[3U + slot] = key | (uint32_t)val;
         if (slot == cnt) ram[2] = cnt + 1U;
+        __asm__ volatile("" ::: "memory");
+        ram[0] = PERSIST_MAGIC1;
+        ram[1] = PERSIST_MAGIC2;
     }
     val = got;
 reply_ok:
-    pkt[8] = 0xAAU;
-    pkt[9] = bank;
-    pkt[10] = reg;
-    pkt[11] = val;
+    pkt[8] = 0xAAU; pkt[9] = bank; pkt[10] = reg; pkt[11] = val;
+    return;
+fail3:
+    pkt[0] = 3U; pkt[8] = err;
 }
