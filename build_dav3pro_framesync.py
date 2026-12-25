@@ -552,6 +552,9 @@ def main() -> None:
 
     official_exe = resolve_stock_exe("DAV3PRO_STOCK", OFFICIAL_FILENAME, args.official)
     out_dir = resolve_out_dir(HERE, args.out_dir)
+    got_sha = hashlib.sha256(official_exe.read_bytes()).hexdigest().lower()
+    exp_sha = "5ed5a01874006c814e74aa4713f3f4b7c71a60a31e0eb856eca89fbc51c0ea14"
+    assert got_sha == exp_sha, f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}"
     stock_dev2 = load_stock_dev2(official_exe)
     patched_dev2, meta = build_framesync_image(stock_dev2, txpower8=args.txpower8)
     print("BUILD META:", meta)

@@ -106,7 +106,7 @@ def load_stock() -> bytes:
     env_p = os.environ.get("DAV3PRO_STOCK")
     if env_p and Path(env_p).is_file():
         return bd.load_stock_dev2(Path(env_p))
-    bin_p = Path(r"C:\Users\Administrator\AppData\Local\Temp\ghidra_re\dav3pro_dev2.bin")
+    bin_p = Path(os.environ.get("TEMP", ".")) / "ghidra_re" / "dav3pro_dev2.bin"
     if bin_p.is_file():
         return bin_p.read_bytes()
     return bd.load_stock_dev2(bd.resolve_stock_exe("DAV3PRO_STOCK", bd.OFFICIAL_FILENAME))
