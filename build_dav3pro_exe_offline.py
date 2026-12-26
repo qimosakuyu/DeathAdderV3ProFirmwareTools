@@ -90,8 +90,10 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: by
 
 
 def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str, raw: bytes | None = None) -> dict:
-    assert official_exe.is_file(), f"Missing {official_exe}"
-    assert official_exe.resolve() != output_exe.resolve(), "Refusing to overwrite official EXE"
+    if not (official_exe.is_file()):
+        raise RuntimeError(f"Missing {official_exe}")
+    if not (official_exe.resolve() != output_exe.resolve()):
+        raise RuntimeError("Refusing to overwrite official EXE")
 
     if raw is None:
         raw = official_exe.read_bytes()
@@ -171,7 +173,8 @@ def main() -> None:
 
     raw = official_exe.read_bytes()
     actual_sha = hashlib.sha256(raw).hexdigest().lower()
-    assert actual_sha == EXPECTED_OFFICIAL_EXE_SHA256, f"Official EXE SHA-256 mismatch: {actual_sha}"
+    if not (actual_sha == EXPECTED_OFFICIAL_EXE_SHA256):
+        raise RuntimeError(f"Official EXE SHA-256 mismatch: {actual_sha}")
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
     old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
     entries = parse_dotnet_resources(old_zip.read("DeviceUpdater.resources"))

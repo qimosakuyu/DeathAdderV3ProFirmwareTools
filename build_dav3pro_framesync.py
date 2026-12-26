@@ -76,7 +76,7 @@ ELF_SLOTS = {
     ".text.main": (0x200120B0, 3048),
     ".text.init": (0x200114B4, 672),
     ".text.vec":  (0x20010100, 256),
-    ".text.d1":   (0x2001FDA0, 162),
+    ".text.d1":   (0x2001FDA4, 158),
     ".text.d2":   (0x2001B014, 132),
     ".text.d3":   (0x2001AF70, 24),
 }
@@ -398,9 +398,12 @@ def _build_loop_d1(tbl_d1_va: int, table_exec_va: int) -> bytes:
     code += struct.pack("<H", 0xBC06)                      # FD92: pop {r1, r2} (r1 = 0x83/0x80)
     code += struct.pack("<HH", 0xE8BD, 0x43F8)             # FD94: pop.w {r3, r4, r5, r6, r7, r8, sb, lr}
     code += struct.pack("<H", 0x2040)                      # FD98: movs r0, #0x40
-    code += encode_bw(base + len(code), STOCK_SPI_WRITE)   # FD9A: b.w SPI_WRITE
-    code += struct.pack("<H", 0xBF00)                      # FD9E: nop
-    assert len(code) == 34 and base + len(code) == 0x2001FDA0
+    code += encode_b16(base + len(code), 0x2001FD9E)       # FD9A: b FD9E (skip stock 0x2001FD9C trampoline!)
+    code += encode_b16(base + len(code), 0x2001FECA)       # FD9C: b FECA (PRESERVED stock 0xFE:0xB8 trampoline!)
+    code += encode_bw(base + len(code), STOCK_SPI_WRITE)   # FD9E: b.w SPI_WRITE
+    code += struct.pack("<H", 0xBF00)                      # FDA2: nop (4-byte align SLOT_D1 @ 0x2001FDA4)
+    if not (len(code) == 38 and base + len(code) == 0x2001FDA4):
+        raise RuntimeError(f"Unexpected D1 stub size: {len(code)}")
     return bytes(code)
 
 
@@ -554,7 +557,8 @@ def main() -> None:
     out_dir = resolve_out_dir(HERE, args.out_dir)
     got_sha = hashlib.sha256(official_exe.read_bytes()).hexdigest().lower()
     exp_sha = "5ed5a01874006c814e74aa4713f3f4b7c71a60a31e0eb856eca89fbc51c0ea14"
-    assert got_sha == exp_sha, f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}"
+    if not (got_sha == exp_sha):
+        raise RuntimeError(f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}")
     stock_dev2 = load_stock_dev2(official_exe)
     patched_dev2, meta = build_framesync_image(stock_dev2, txpower8=args.txpower8)
     print("BUILD META:", meta)

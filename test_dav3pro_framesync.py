@@ -40,7 +40,7 @@ from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_MODE_MCLASS
 from unicorn.arm_const import (
     UC_ARM_REG_LR,
     UC_ARM_REG_PC,
-    UC_ARM_REG_R0,
+    UC_ARM_REG_R0, UC_ARM_REG_R2,
     UC_ARM_REG_R1,
     UC_ARM_REG_R2,
     UC_ARM_REG_SP,
@@ -673,6 +673,20 @@ def run_all() -> None:
         assert patched[va - bd.BASE : va - bd.BASE + 2] == b"\x04\x21"
         assert patched_8dbm[va - bd.BASE : va - bd.BASE + 2] == b"\x08\x21"
     ok("T23 Optional +8 dBm RADIO->TXPOWER (--txpower8)", "verified +4 dBm default & +8 dBm opt-in")
+
+    # T24 (P0-02 L3-seal regression): Stock 0xFE:0xB8 trampoline @ 0x2001FD9C MUST remain intact (-> 0x2001FECA)
+    h24 = FrameSyncHarness(patched, meta)
+    trace24 = []
+    def _hook24(uc, addr, sz, _):
+        trace24.append(addr)
+        if addr == 0x2001FECA:
+            uc.emu_stop()
+    hh_id = h24.uc.hook_add(UC_HOOK_CODE, _hook24)
+    h24.uc.reg_write(UC_ARM_REG_R2, 0xB8)
+    h24.uc.emu_start(0x2001FC9C | 1, 0x2001FED4, count=20)
+    h24.uc.hook_del(hh_id)
+    assert trace24 == [0x2001FC9C, 0x2001FC9E, 0x2001FD9C, 0x2001FECA], f"T24 trampoline broken: {[hex(x) for x in trace24]}"
+    ok("T24 P0-02 0xFE:0xB8 trampoline @ 0x2001FD9C", "verified 0x2001FC9C -> 0x2001FD9C -> 0x2001FECA intact")
 
     print(f"\nALL {passed}/{passed} DAV3PRO FRAME SYNC TESTS PASSED! (Dev2={len(patched)} B, SHA256={meta['dev2_sha256'][:16]}...)")
 
