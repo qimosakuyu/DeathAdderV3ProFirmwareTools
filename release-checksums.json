@@ -3,14 +3,14 @@
   "stock_base": "v2.02.00_r2",
   "sensor": "Focus Pro 30K (PAW3950)",
   "verification": "Unicorn 13/13 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
-  "files": {
-    "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe": {
-      "size_bytes": 4754532,
-      "sha256": "731c02abd9a0784c9dccc1f26d0cdda7d4d6cdd7a532b631afbb96a9834b2f2c"
-    },
-    "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe": {
-      "size_bytes": 4754379,
-      "sha256": "e58504df3c3dc7caa571e4441a5c7e1451d16cc2c8ee77c0746bebb4bd971f7c"
-    }
-  }
+  "artifacts": [
+    "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe",
+    "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe"
+  ],
+  "stock_input": {
+    "filename": "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe",
+    "sha256": "731c02abd9a0784c9dccc1f26d0cdda7d4d6cdd7a532b631afbb96a9834b2f2c",
+    "distributed": false
+  },
+  "physical_flash_verified": false
 }

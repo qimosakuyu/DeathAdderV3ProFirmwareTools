@@ -24,8 +24,8 @@ Copyright (c) 2026 qimosakuyu (https://github.com/qimosakuyu/DeathAdderV3ProFirm
      c) 衍生作品须继续遵守同等非商用条款，不得转为闭源商用。
 
 4. 第三方权利与零担保免责（Third-Party Rights & No Warranty）：
-   - 本许可仅适用于作者原创代码与文档，不授予任何硬件厂商（包括但不限于 Razer Inc.）的固件、协议或商标权利。
-   - 本软件按“现状”（AS IS）提供，不附带任何明示或默示担保。修改或刷写硬件固件存在设备变砖、保修失效、功能异常或违反游戏反作弊/赛事规则等风险，一切后果由使用者自行承担。在法律允许的最大范围内，作者及贡献者不对任何直接、间接、附带或后果性损害承担任何责任，亦不承担技术支持或救砖义务。
+   - 本许可仅适用于作者原创代码与文档，不授予任何硬件厂商或游戏厂商的固件、协议、素材或商标权利。
+   - 本软件按“现状”（AS IS）提供，不附带任何明示或默示担保。修改配置、刷写硬件固件或使用社区工具存在设备变砖、保修失效、功能异常或违反游戏反作弊/赛事规则等风险，一切后果由使用者自行承担。在法律允许的最大范围内，作者及贡献者不对任何直接、间接、附带或后果性损害承担任何责任，亦不承担技术支持或救砖义务。
 
 ================================================================================
 English Terms
@@ -60,9 +60,9 @@ Software, strictly subject to all of the following conditions:
 
 4. Third-Party Rights & No Warranty:
    This license covers only original source code and documentation authored in
-   this repository and grants no rights to any third-party vendor firmware or
-   trademarks. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+   this repository and grants no rights to any third-party vendor firmware,
+   assets, or trademarks. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+   ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, SAFETY, OR
    NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
    FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY—INCLUDING HARDWARE BRICKING,
