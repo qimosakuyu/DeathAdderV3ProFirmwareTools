@@ -571,7 +571,7 @@ static void fs_run_restore_step(fs_state_t *s) {
     if (rc == FS_WR_OK) {
         FS_SNAP->valid = 0U;
         s->cur_p = 0xFFU;
-        if (s->dirty_p == 2U) s->flags &= (uint8_t)~FS_FLAG_FAULT_LATCH;
+        if (s->dirty_p & 2U) s->flags &= (uint8_t)~FS_FLAG_FAULT_LATCH;
         s->dirty_p = 0U;
         s->restore_pending = 0U;
         s->fault_cnt = 0U;
@@ -823,8 +823,6 @@ uint32_t fs_cmd_handler(uint8_t *args) {
                 s->dirty_p = 2U;
                 s->restore_pending = 1U;
                 try_sync_restore = 1U;
-            } else {
-                s->flags &= (uint8_t)~FS_FLAG_FAULT_LATCH;
             }
         }
         if ((uint8_t)(args[2] - 6U) <= 54U) s->target_margin = args[2];
@@ -850,16 +848,13 @@ uint32_t fs_cmd_handler(uint8_t *args) {
         }
 
         if (!(req_flags & FS_FLAG_ENABLE)) {
-            if ((old_flags & FS_FLAG_ENABLE) || need_rst) s->dirty_p = (req_flags & 4U) ? 2U : 1U;
+            if ((old_flags & FS_FLAG_ENABLE) || need_rst) s->dirty_p |= (req_flags & 4U) ? 2U : 1U;
             s->flags &= (uint8_t)~FS_FLAG_ENABLE;
             fs_stop_loop(s);
             try_sync_restore = 1U;
         }
-        uint32_t do_restore = 0U;
-        if (try_sync_restore && !s->busy) {
-            s->busy = 1U;
-            do_restore = 1U;
-        }
+        uint8_t do_restore = (uint8_t)(try_sync_restore && !s->busy);
+        if (do_restore) s->busy = 1U;
         fs_irq_restore(pm);
 
         if (do_restore) fs_run_restore_step(s);

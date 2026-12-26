@@ -5,8 +5,8 @@
   "verification": "Unicorn 12/12 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
   "files": {
     "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe": {
-      "size_bytes": 4754465,
-      "sha256": "ed898f33e0c756b6f384871b8d992c929e43eeeed8b323b69b520505ccab23c0"
+      "size_bytes": 4754532,
+      "sha256": "731c02abd9a0784c9dccc1f26d0cdda7d4d6cdd7a532b631afbb96a9834b2f2c"
     },
     "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe": {
       "size_bytes": 4754379,

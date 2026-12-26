@@ -4,7 +4,7 @@
     "wired": "00B6",
     "wireless": "00B7"
   },
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-26",
   "distributed_binaries": false,
   "physical_flash_verified": false,
   "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
@@ -19,10 +19,10 @@
       "role": "unlock",
       "name": "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe",
       "version": "v2.99.00",
-      "bytes": 4754465,
-      "sha256": "ed898f33e0c756b6f384871b8d992c929e43eeeed8b323b69b520505ccab23c0",
+      "bytes": 4754532,
+      "sha256": "731c02abd9a0784c9dccc1f26d0cdda7d4d6cdd7a532b631afbb96a9834b2f2c",
       "physical_flash_verified": false,
-      "notes": "Local unlocked candidate package with p[6]==0x0B guard (514B hook_0b86_dav3pro + 210B replay_dav3pro, 16-slot RAM mode-tail replay; not distributed in this repository)."
+      "notes": "Local unlocked candidate package with p[6]==0x0B guard, op=1 SPI readback verify (0xDD), and DMB atomic RAM persist (522B hook_0b86_dav3pro + 210B replay_dav3pro, 16-slot RAM mode-tail replay; not distributed in this repository)."
     },
     {
       "role": "rollback",

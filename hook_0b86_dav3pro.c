@@ -1,6 +1,6 @@
 /* DeathAdder V3 Pro (00B6, v2.02.00_r2 Dev2) 0B:86 persistent dispatcher for compacted M0 cave.
  * Mirrors Viper V3 Pro v1.16.00 r4 / Viper V2 Pro v2.99.00 protocol:
- *   op=1 WRITE: SPI write + readback + auto-upsert into 16-slot double-magic RAM table (0xEE if full)
+ *   op=1 WRITE: SPI write + readback verify (0xDD on mismatch) + auto-upsert into 16-slot double-magic RAM table (0xEE if full)
  *   op=2 READ:  SPI read (never persisted)
  *   op=3 CLEAR: clear persistent RAM override table
  *   op=4 QUERY: return persistent override count in p[11]
@@ -31,7 +31,7 @@ void overlay(void) {
         return;
     }
 
-    uint8_t op   = p[8];
+    uint8_t op = p[8];
     if (op == 0x1Fu && p[5] >= 17u) {
         const uint8_t *t;
         __asm__("mov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x19,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xAD,0x12" : "=l"(t));
@@ -39,15 +39,12 @@ void overlay(void) {
         for (uint32_t i = 0u; i < 16u; ++i) p[9u + i] = (uint8_t)(t[i] ^ 0x5Au);
         return;
     }
-    uint8_t bank = p[9];
-    uint8_t reg  = p[10];
-    uint8_t val  = p[11];
-
     if (p[5] != 4u) {
         p[0] = 5u;
         return;
     }
 
+    uint8_t bank = p[9], reg = p[10], val = p[11];
     volatile uint32_t *ram = PERSIST_RAM_BASE;
     uint32_t valid = (ram[0] == PERSIST_MAGIC1 && ram[1] == PERSIST_MAGIC2 && ram[2] <= PERSIST_MAX);
     uint32_t cnt = valid ? ram[2] : 0u;
@@ -56,15 +53,12 @@ void overlay(void) {
     if (op == 3u || op == 4u) {
         if (op == 3u) {
             ram[2] = 0u;
-            __asm__ volatile("" ::: "memory");
-            ram[0] = PERSIST_MAGIC1;
+            __asm__ volatile("dmb" ::: "memory");
             ram[1] = PERSIST_MAGIC2;
+            ram[0] = PERSIST_MAGIC1;
             cnt = 0u;
         }
-        p[8]  = 0xAAu;
-        p[9]  = 0u;
-        p[10] = 0u;
-        p[11] = (uint8_t)cnt;
+        p[8] = 0xAAu; p[9] = 0u; p[10] = 0u; p[11] = (uint8_t)cnt;
         return;
     }
 
@@ -73,55 +67,38 @@ void overlay(void) {
         return;
     }
 
-    if (SPI_BUSY != 0u) {
-        p[0] = 3u;
-        p[8] = 0xBBu;
-        return;
-    }
+    uint8_t err = 0xBBu;
+    if (SPI_BUSY != 0u) goto fail3;
 
     uint32_t slot = PERSIST_MAX;
     uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
     if (op == 1u) {
-        if (valid) {
-            for (uint32_t i = 0u; i < cnt; i++) {
-                if ((ram[3u + i] & 0xFFFF00u) == key) {
-                    slot = i;
-                    break;
-                }
-            }
+        for (uint32_t i = 0u; i < cnt; i++) {
+            if ((ram[3u + i] & 0xFFFF00u) == key) { slot = i; break; }
         }
-        if (slot == PERSIST_MAX && cnt >= PERSIST_MAX) {
-            p[0] = 3u;
-            p[8] = 0xEEu;
-            return;
-        }
+        if (slot == PERSIST_MAX && cnt >= PERSIST_MAX) { err = 0xEEu; goto fail3; }
     }
 
-    if (bank != 0u) {
-        STOCK_SPI_WRITE(0x7Fu, bank);
-    }
+    if (bank) STOCK_SPI_WRITE(0x7Fu, bank);
+    if (op == 1u) STOCK_SPI_WRITE(reg, val);
+    uint8_t rb = (uint8_t)STOCK_SPI_READ(reg);
+    if (bank) STOCK_SPI_WRITE(0x7Fu, 0u);
 
     if (op == 1u) {
-        STOCK_SPI_WRITE(reg, val);
-        if (slot == PERSIST_MAX) {
-            slot = cnt;
-            ram[3u + slot] = key | (uint32_t)val;
-            ram[2] = cnt + 1u;
-        } else {
-            ram[3u + slot] = key | (uint32_t)val;
-        }
-        __asm__ volatile("" ::: "memory");
-        ram[0] = PERSIST_MAGIC1;
+        if (rb != val) { err = 0xDDu; goto fail3; }
+        ram[0] = 0u;
+        __asm__ volatile("dmb" ::: "memory");
+        if (slot == PERSIST_MAX) { slot = cnt; ram[2] = cnt + 1u; }
+        ram[3u + slot] = key | (uint32_t)val;
+        __asm__ volatile("dmb" ::: "memory");
         ram[1] = PERSIST_MAGIC2;
-    }
-    uint8_t rb = (uint8_t)STOCK_SPI_READ(reg);
-
-    if (bank != 0u) {
-        STOCK_SPI_WRITE(0x7Fu, 0u);
+        ram[0] = PERSIST_MAGIC1;
     }
 
-    p[8]  = 0xAAu;
-    p[9]  = bank;
-    p[10] = reg;
-    p[11] = rb;
+    p[8] = 0xAAu; p[9] = bank; p[10] = reg; p[11] = rb;
+    return;
+
+fail3:
+    p[0] = 3u;
+    p[8] = err;
 }

@@ -3,7 +3,7 @@
 
 ## 1. 仓库定位与硬件范围 / Overview & Hardware Scope
 
-- **适用型号 / Supported Models**: Razer DeathAdder V3 Pro（炼狱蝰蛇 V3 Pro，USB 0x00B6 / 无线 0x00B7） / Razer DeathAdder V3 Pro (USB 0x00B6 / Wireless 0x00B7)
+- **适用型号 / Supported Models**: Razer DeathAdder V3 Pro（炼狱蝰蛇 V3 Pro，USB 0x00B6 / 无线 0x00B7 / Faker 0x00C2/0x00C3） / Razer DeathAdder V3 Pro (USB 0x00B6 / Wireless 0x00B7 / Faker 0x00C2/0x00C3)
 - **光学传感器 / Optical Sensor**: Focus Pro 30K (PAW3950)
 - **官方基线固件 / Stock Base Firmware**: v2.02.00_r2
 - **配套仓库 / Companion Repo**: https://github.com/qimosakuyu/RazerConfig
