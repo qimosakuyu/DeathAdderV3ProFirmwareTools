@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import os
 import shutil
 import struct
 import subprocess
@@ -328,12 +329,47 @@ def build_lossless_blob(stock_img: bytes) -> tuple[bytes, dict[str, int]]:
     return bytes(blob), offsets
 
 
+def _find_arm_tool(name: str = "arm-none-eabi-gcc") -> str:
+    if name == "arm-none-eabi-gcc":
+        env_gcc = os.environ.get("ARM_NONE_EABI_GCC")
+        if env_gcc and Path(env_gcc).is_file():
+            return env_gcc
+    env_dir = os.environ.get("ARM_GCC_DIR")
+    if env_dir:
+        base = Path(env_dir)
+        for cand in (base / name, base / f"{name}.exe", base / "bin" / name, base / "bin" / f"{name}.exe"):
+            if cand.is_file():
+                return str(cand)
+    hit = shutil.which(name)
+    if hit:
+        return hit
+    if os.name == "nt":
+        roots = [
+            Path(p)
+            for p in (
+                os.environ.get("ProgramFiles(x86)"),
+                os.environ.get("ProgramFiles"),
+                os.environ.get("SystemDrive", "C:") + "/Tools",
+            )
+            if p
+        ]
+        for root in roots:
+            if not root.is_dir():
+                continue
+            for pat in (
+                f"Arm GNU Toolchain arm-none-eabi/*/bin/{name}.exe",
+                f"xpack-arm-none-eabi-gcc*/bin/{name}.exe",
+            ):
+                for cand in sorted(root.glob(pat), reverse=True):
+                    if cand.is_file():
+                        return str(cand)
+    raise FileNotFoundError(
+        f"Tool not found: {name}. Install Arm GNU Toolchain on PATH or set ARM_GCC_DIR / ARM_NONE_EABI_GCC."
+    )
+
+
 def compile_framesync_elf() -> tuple[dict[str, bytes], dict[str, int], bytes]:
-    gcc = shutil.which("arm-none-eabi-gcc")
-    if not gcc:
-        cand = Path(r"C:\Tools\xpack-arm-none-eabi-gcc-14.2.1-1.1\bin\arm-none-eabi-gcc.exe")
-        assert cand.is_file(), "arm-none-eabi-gcc not found"
-        gcc = str(cand)
+    gcc = _find_arm_tool("arm-none-eabi-gcc")
 
     with tempfile.TemporaryDirectory() as tmp:
         elf_path = Path(tmp) / "framesync_dav3pro.elf"

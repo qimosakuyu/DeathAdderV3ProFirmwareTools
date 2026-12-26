@@ -1,0 +1,140 @@
+name: CI Gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run hygiene, JSON/SHA-256, Python syntax, and path-leak gate
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          import json
+          import py_compile
+          import re
+          import tempfile
+          from pathlib import Path
+
+          ROOT = Path(".")
+          BOM_EXTS = {".py", ".c", ".h", ".cs", ".ps1", ".md", ".txt", ".json", ".yml", ".yaml"}
+          CODE_EXTS = {".py", ".ps1", ".c", ".h", ".cs"}
+          FORBIDDEN_EXTS = {".exe", ".dll", ".sys", ".msi", ".zip", ".7z", ".rar", ".cab", ".tar", ".gz", ".bin"}
+          BASE_ALLOWED_EXTS = {
+              "", ".py", ".c", ".h", ".cs", ".ps1", ".md", ".txt",
+              ".json", ".yml", ".yaml", ".ld", ".def", ".log",
+          }
+          ALLOWED_EXTS = BASE_ALLOWED_EXTS | set(['.thumb'])
+          FORBIDDEN_PATHS = (
+              "c:\\users\\",
+              "c:/users/",
+              "d:\\鼠标",
+              "d:/鼠标",
+              "d:\\codex",
+              "d:/codex",
+              "d:\\达妮娅",
+              "d:/达妮娅",
+              "xpack-arm-none-eabi-gcc-14.2.1-1.1",
+          )
+          HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
+          SUM_LINE = re.compile(r"^[0-9a-fA-F]{64}\s+\S+")
+
+          def check_sha_fields(obj, path=""):
+              errs = []
+              if isinstance(obj, dict):
+                  for k, v in obj.items():
+                      p = f"{path}.{k}" if path else k
+                      if "sha256" in k.lower():
+                          if isinstance(v, str):
+                              if not HEX64.match(v):
+                                  errs.append(f"{p}={v!r}")
+                          elif isinstance(v, list):
+                              for idx, item in enumerate(v):
+                                  if not (isinstance(item, str) and HEX64.match(item)):
+                                      errs.append(f"{p}[{idx}]={item!r}")
+                          else:
+                              errs.append(f"{p}={v!r}")
+                      else:
+                          errs.extend(check_sha_fields(v, p))
+              elif isinstance(obj, list):
+                  for idx, item in enumerate(obj):
+                      errs.extend(check_sha_fields(item, f"{path}[{idx}]"))
+              return errs
+
+          errors = []
+          files = [
+              p for p in sorted(ROOT.rglob("*"))
+              if p.is_file() and not any(part in (".git", "__pycache__", ".pytest_cache") for part in p.parts)
+          ]
+          py_files = []
+          json_count = 0
+
+          for p in files:
+              rel = p.as_posix()
+              suf = p.suffix.lower()
+              raw = p.read_bytes()
+
+              if suf in BOM_EXTS and raw.startswith(b"\xef\xbb\xbf"):
+                  errors.append(f"UTF-8 BOM detected: {rel}")
+
+              if suf in FORBIDDEN_EXTS or suf not in ALLOWED_EXTS:
+                  errors.append(f"Forbidden/unallowed file extension: {rel} ({suf!r})")
+
+              if raw[:2] == b"MZ" or raw[:4] == b"PK\x03\x04":
+                  errors.append(f"Forbidden executable/archive magic header: {rel}")
+
+              if suf == ".json":
+                  json_count += 1
+                  try:
+                      data = json.loads(raw.decode("utf-8"))
+                  except Exception as exc:
+                      errors.append(f"Invalid JSON in {rel}: {exc}")
+                  else:
+                      if p.name.startswith("release-checksums") or p.name == "packages-manifest.json":
+                          for bad in check_sha_fields(data):
+                              errors.append(f"Invalid SHA-256 field in {rel}: {bad}")
+
+              if p.name == "SHA256SUMS_PACKAGES.txt":
+                  for lineno, ln in enumerate(raw.decode("utf-8").splitlines(), 1):
+                      s = ln.strip()
+                      if s and not s.startswith("#") and not SUM_LINE.match(s):
+                          errors.append(f"Malformed SHA256SUMS_PACKAGES line {rel}:{lineno}: {s}")
+
+              if suf in CODE_EXTS:
+                  low = raw.decode("utf-8", errors="replace").lower()
+                  for needle in FORBIDDEN_PATHS:
+                      if needle in low:
+                          errors.append(f"Leaked private path {needle!r} in {rel}")
+
+              if suf == ".py":
+                  py_files.append(p)
+
+          with tempfile.TemporaryDirectory() as td:
+              td_p = Path(td)
+              for idx, py_p in enumerate(py_files):
+                  try:
+                      py_compile.compile(str(py_p), cfile=str(td_p / f"m{idx}.pyc"), doraise=True)
+                  except Exception as exc:
+                      errors.append(f"Python syntax error in {py_p.as_posix()}: {exc}")
+
+          if errors:
+              for e in errors:
+                  print("FAIL:", e)
+              raise SystemExit(1)
+
+          print(f"PASS CI gate: {len(files)} files, {len(py_files)} py compiled, {json_count} json valid, 0 BOM, 0 leaks, 0 forbidden binaries")
+          PY

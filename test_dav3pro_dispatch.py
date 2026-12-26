@@ -90,7 +90,9 @@ def encode_bw(src: int, dst: int) -> bytes:
     return struct.pack("<HH", h1, h2)
 
 
-def load_dev2(exe_path: pathlib.Path = OFFICIAL_EXE) -> bytes:
+def load_dev2(exe_path: pathlib.Path | None = None) -> bytes:
+    if exe_path is None:
+        exe_path = OFFICIAL_EXE
     with zipfile.ZipFile(io.BytesIO(exe_path.read_bytes()), "r") as zf:
         ent = parse_dotnet_resources(zf.read("DeviceUpdater.resources"))
     items = sorted((int(k[10:]), ent[k]["val"]) for k in ent if k.startswith("Dev2FWLine") and k[10:].isdigit())
@@ -363,7 +365,7 @@ def main() -> None:
         OFFICIAL_EXE = pathlib.Path(args.official)
     if args.zig:
         ZIG_EXE = pathlib.Path(args.zig)
-    stock = load_dev2()
+    stock = load_dev2(OFFICIAL_EXE)
     patched, windows, hook_code, replay_code = build_patched_image(stock)
     print(f"COMPILED hook_0b86_dav3pro.c (-Oz): {len(hook_code)}/{windows[0]['spare']} B @ 0x{windows[0]['cave']:X} sha256={hashlib.sha256(hook_code).hexdigest()}")
     print(f"COMPILED replay_dav3pro.c (-Oz): {len(replay_code)}/{windows[1]['spare']} B @ 0x{windows[1]['cave']:X} sha256={hashlib.sha256(replay_code).hexdigest()}")
