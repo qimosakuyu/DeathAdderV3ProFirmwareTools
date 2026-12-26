@@ -488,7 +488,32 @@ def main() -> None:
     assert r1fs[0] == 5 and lg1fs == []
     assert bytes(b ^ 0x5A for b in bytes([0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F])) not in hook_code
     print("PASS Case 11: 0B:86 op=0x1F auth fingerprint valid 17B + short<17 reject + zero plaintext")
-    print("PASS ALL STAGE 10 DAV3PRO DISPATCH (12/12): 100% green (offline Unicorn simulation only, no real hardware)")
+    # Case 12: op=1 SPI readback mismatch (rb != val) returns status=3/0xDD, keeps RAM untouched, restores Bank 0
+    uc_mm = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+    uc_mm.mem_map(0x20000000, 0x40000)
+    uc_mm.mem_write(BASE, patched)
+    uc_mm.mem_write(PKT_BUF, make_pkt(0x0B, 0x86, bytes([1, 7, 0x42, 0x55])))
+    uc_mm.mem_write(REQ_FLAG, b"\x01")
+    uc_mm.reg_write(UC_ARM_REG_SP, 0x20004B58)
+    uc_mm.reg_write(UC_ARM_REG_LR, 0x2000FF01)
+    mm_bank = [0]
+    def _mm_hook(u, addr, sz, _):
+        if addr == 0x2000FF00:
+            u.emu_stop(); return
+        if addr == STOCK_SPI_WRITE:
+            r0, r1 = u.reg_read(UC_ARM_REG_R0) & 0xFF, u.reg_read(UC_ARM_REG_R1) & 0xFF
+            if r0 == 0x7F: mm_bank[0] = r1
+            u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR)); return
+        if addr == STOCK_SPI_READ:
+            u.reg_write(UC_ARM_REG_R0, 0xAA)
+            u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR)); return
+    uc_mm.hook_add(UC_HOOK_CODE, _mm_hook)
+    uc_mm.emu_start(DISPATCH_ENTRY | 1, 0x2000FF00, count=200000)
+    r_mm = bytes(uc_mm.mem_read(PKT_BUF, 90))
+    ram_mm = bytes(uc_mm.mem_read(PERSIST_RAM, 16))
+    assert r_mm[0] == 3 and r_mm[8] == 0xDD and mm_bank[0] == 0 and ram_mm == bytes(16)
+    print("PASS Case 12: op=1 SPI readback mismatch returns status=3/0xDD, RAM untouched, bank 0 restored")
+    print("PASS ALL STAGE 10 DAV3PRO DISPATCH (13/13): 100% green (offline Unicorn simulation only, no real hardware)")
 
 
 if __name__ == "__main__":
