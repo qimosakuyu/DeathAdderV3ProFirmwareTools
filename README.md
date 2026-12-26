@@ -59,7 +59,7 @@ Get-FileHash ".\out\*.exe" -Algorithm SHA256
 <!-- LEGAL-NOTICE:START -->
 ## 安全红线与免责声明 / Safety Redline & Disclaimer
 - **刷前四项自检**：① 核对精确型号与 USB PID（严禁跨型号混刷）；② 校验文件 SHA-256；③ 备好原厂回滚包；④ 知晓刷写可能导致保修失效或设备变砖，风险自担。
-- **非官方与零原厂二进制 / Non-Affiliation & No Binaries**：独立社区研究项目，与 Razer Inc. 无隶属关系，不含亦不分发任何受版权保护的原厂固件镜像；按 MIT 协议原样（AS-IS）提供，反作弊与赛事合规由用户自负。
-- **免费防骗 / Free & Anti-Scam**：完整源码与脚本均在 GitHub 免费获取，二手平台付费链接均非官方渠道，作者不提供付费售后，请警惕二次打包篡改。
+- **非官方与零原厂二进制 / Non-Affiliation & No Binaries**：独立社区研究项目，与 Razer Inc. 无隶属关系，不含亦不分发任何受版权保护的原厂固件镜像；依据本仓 [LICENSE](LICENSE)（非商用许可）按原样（AS-IS）提供，反作弊与赛事合规由用户自负。
+- **免费防骗 / Free & Anti-Scam**：完整源码与脚本均在 GitHub 免费获取，严禁商用与二手平台付费倒卖；作者不提供付费售后，请警惕二次打包篡改。
 - **权利人通道与完整条款 / Contact & Full Terms**：权利人如有异议请通过 [GitHub Issues](https://github.com/qimosakuyu/DeathAdderV3ProFirmwareTools/issues) 联系核实处理；完整条款见 [DISCLAIMER.md](https://github.com/qimosakuyu/qimosakuyu/blob/main/DISCLAIMER.md)。
 <!-- LEGAL-NOTICE:END -->
