@@ -551,7 +551,7 @@ def build_framesync_image(stock_img: bytes, *, txpower8: bool = False) -> tuple[
     # 4. Place compiled ELF sections into their verified slots
     for sec_name, sec_bytes in sections.items():
         va, max_len = ELF_SLOTS[sec_name]
-        assert len(sec_bytes) <= max_len
+        assert len(sec_bytes) <= max_len, f"{sec_name} exceeds slot capacity: {len(sec_bytes)} > {max_len}"
         mut[va - BASE : va - BASE + len(sec_bytes)] = sec_bytes
 
     # 5. Install 0B:86 hook and motion_burst_poll Frame Sync hook
@@ -559,7 +559,9 @@ def build_framesync_image(stock_img: bytes, *, txpower8: bool = False) -> tuple[
     mut[HOOK_BURST_CALL_SITE - BASE : HOOK_BURST_CALL_SITE - BASE + 4] = encode_bl(HOOK_BURST_CALL_SITE, fn_burst_hook)
 
     # 6. Bump internal firmware version (00:81 / 00:87) from v2.02.00 -> v2.99.00
-    assert mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] == INTERNAL_VER_STOCK
+    assert mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] == INTERNAL_VER_STOCK, (
+        f"INTERNAL_VER drift @ {INTERNAL_VER_VA:#x}"
+    )
     mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] = INTERNAL_VER_PATCHED
 
     # 7. Optional +8 dBm RADIO->TXPOWER unlock (stock +4 dBm -> +8 dBm)

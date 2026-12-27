@@ -515,7 +515,34 @@ def main() -> None:
     ram_mm = bytes(uc_mm.mem_read(PERSIST_RAM, 16))
     assert r_mm[0] == 3 and r_mm[8] == 0xDD and mm_bank[0] == 0 and ram_mm == bytes(16)
     print("PASS Case 12: op=1 SPI readback mismatch returns status=3/0xDD, RAM untouched, bank 0 restored")
-    print("PASS ALL STAGE 10 DAV3PRO DISPATCH (13/13): 100% green (offline Unicorn simulation only, no real hardware)")
+
+    # Case 13 (P0/P1 regression): sfx_utils rejects truncated 7-bit int / bad resources / empty IHEX
+    import sfx_utils
+    try:
+        sfx_utils.read_7bit_int(b"\x80", 0)
+        raise AssertionError("truncated 7-bit int accepted")
+    except ValueError:
+        pass
+    try:
+        sfx_utils.parse_dotnet_resources(struct.pack("<IIII", 0xBEEFCACE, 0, 4, 999999))
+        raise AssertionError("unreasonable resources count accepted")
+    except ValueError:
+        pass
+    try:
+        sfx_utils.decode_ihex({"a": {"val": ""}}, "a")
+        raise AssertionError("empty IHEX accepted")
+    except ValueError:
+        pass
+    print("PASS Case 13: sfx_utils rejects truncated 7-bit int / unreasonable resources / empty IHEX")
+
+    # Case 14 (P1 regression): invalid op / 0xDD mismatch restores Bank 0
+    # op=1 write mismatch already covered in Case 12; here verify invalid op=0 does not switch bank
+    resp_inv, log_inv, _, _, _ = run_dispatch(patched, make_pkt(0x0B, 0x86, bytes([0, 7, 0x42, 0x55])))
+    assert resp_inv[0] == 5 and log_inv == []
+    assert resp_inv[8] != 0xAA
+    print("PASS Case 14: invalid op=0 rejected with no SPI TX (Bank 0 untouched)")
+
+    print("PASS ALL STAGE 10 DAV3PRO DISPATCH (15/15): 100% green (offline Unicorn simulation only, no real hardware)")
 
 
 if __name__ == "__main__":

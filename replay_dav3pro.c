@@ -51,6 +51,9 @@ void post_mode_tail(void) {
         if (bank != 0u) {
             STOCK_SPI_WRITE(0x7Fu, bank);
         }
+        else {
+            STOCK_SPI_WRITE(0x7Fu, 0u);
+        }
 
         uint8_t mask = 0u;
         if (bank == 0x05u && reg == 0x44u) {

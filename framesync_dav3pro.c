@@ -319,9 +319,9 @@ void dav3_mode_exec(const uint8_t *p) {
 __attribute__((section(".text.vec"), noinline))
 static uint32_t fs_spim3_run_locked(uint32_t tx_len, uint32_t rx_len, uint32_t do_rd2) {
     uint32_t ok = 0U;
-    uint32_t saved_inten = SPIM3_INTENSET & 0x40U;
+    uint32_t saved_inten = SPIM3_INTENSET;
 
-    SPIM3_INTENCLR = 0x40U;
+    if (saved_inten) SPIM3_INTENCLR = saved_inten;
     SPIM3_EVENTS_END = 0U;
     SPIM3_EVENTS_STOP = 0U;
 
@@ -354,8 +354,8 @@ static uint32_t fs_spim3_run_locked(uint32_t tx_len, uint32_t rx_len, uint32_t d
             if (SPIM3_EVENTS_STOP) { stopped = 1U; break; }
         }
         if (!stopped) {
-            FS->dma_wait = (uint8_t)(saved_inten | 1U);
-            saved_inten = 0U;
+            FS->dma_wait = (uint8_t)((saved_inten & 0x40U) | 1U);
+            saved_inten &= ~0x40U;
             ok = 2U;
         }
     }
