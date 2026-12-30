@@ -4,7 +4,7 @@
     "wired": "00B6",
     "wireless": "00B7"
   },
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-30",
   "distributed_binaries": false,
   "physical_flash_verified": false,
   "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
@@ -31,7 +31,28 @@
       "bytes": 4754379,
       "sha256": "e58504df3c3dc7caa571e4441a5c7e1451d16cc2c8ee77c0746bebb4bd971f7c",
       "physical_flash_verified": false,
-      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository)."
+      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository).",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "DeathAdderV3Pro_00B700B6_FrameSync_MaxRF8dBm_v2.99.00.exe",
+      "role": "unlock",
+      "version": "v2.99.00",
+      "physical_flash_verified": false,
+      "notes": "Offline variant, not redistributed. No hardware validation.",
+      "bytes": 4755955,
+      "sha256": "b9fa88d9afd0905ae72fa63503f0af041ba357049b589186f886fcc6ef7d1d6a",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3Pro_00B700B6_FrameSync_v2.99.00.exe",
+      "role": "unlock",
+      "version": "v2.99.00",
+      "physical_flash_verified": false,
+      "notes": "Offline variant, not redistributed. No hardware validation.",
+      "bytes": 4755951,
+      "sha256": "85398319c1cb142750538f7fe1b1c8292fed598873c13411d9e2b592e70651d0",
+      "evidence": "double-build"
     }
   ]
 }

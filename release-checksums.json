@@ -2,15 +2,37 @@
   "model": "炼狱蝰蛇 V3 Pro (00B7/00B6)",
   "stock_base": "v2.02.00_r2",
   "sensor": "Focus Pro 30K (PAW3950)",
-  "verification": "Unicorn 13/13 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
+  "verification": "See OFFLINE.md for evidence by file. Offline only.",
   "artifacts": [
     "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe",
-    "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe"
+    "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe",
+    "DeathAdderV3Pro_00B700B6_FrameSync_MaxRF8dBm_v2.99.00.exe",
+    "DeathAdderV3Pro_00B700B6_FrameSync_v2.99.00.exe"
   ],
   "stock_input": {
-    "filename": "DeathAdderV3Pro_00B700B6_Unlock_v2.99.00.exe",
-    "sha256": "731c02abd9a0784c9dccc1f26d0cdda7d4d6cdd7a532b631afbb96a9834b2f2c",
+    "filename": "DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe",
+    "sha256": "5ed5a01874006c814e74aa4713f3f4b7c71a60a31e0eb856eca89fbc51c0ea14",
     "distributed": false
   },
-  "physical_flash_verified": false
+  "physical_flash_verified": false,
+  "offline_bundle": [
+    {
+      "name": "DeathAdderV3Pro_00B700B6_FrameSync_MaxRF8dBm_v2.99.00.exe",
+      "bytes": 4755955,
+      "sha256": "b9fa88d9afd0905ae72fa63503f0af041ba357049b589186f886fcc6ef7d1d6a",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3Pro_00B700B6_FrameSync_v2.99.00.exe",
+      "bytes": 4755951,
+      "sha256": "85398319c1cb142750538f7fe1b1c8292fed598873c13411d9e2b592e70651d0",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe",
+      "bytes": 4754379,
+      "sha256": "e58504df3c3dc7caa571e4441a5c7e1451d16cc2c8ee77c0746bebb4bd971f7c",
+      "evidence": "reference-match"
+    }
+  ]
 }

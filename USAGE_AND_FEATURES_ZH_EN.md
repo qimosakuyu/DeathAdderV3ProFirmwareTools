@@ -1,4 +1,8 @@
 # DeathAdderV3ProFirmwareTools 炼狱蝰蛇 V3 Pro 固件解放工具箱
+
+> **2026-12-30 · 离线校验 / Offline only** · [本批文件与验证范围](OFFLINE.md) · [SHA-256](SHA256SUMS_OFFLINE.txt) · [JSON](offline-bundle.json)
+> 未做真机刷写、掉电或恢复验收。仓库不分发厂商二进制。 / No device or recovery test; no vendor binaries.
+
 > DeathAdderV3ProFirmwareTools — Razer DeathAdder V3 Pro Firmware Unlock Toolkit
 
 ## 1. 仓库定位与硬件范围 / Overview & Hardware Scope

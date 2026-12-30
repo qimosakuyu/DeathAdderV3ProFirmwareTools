@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "model": "DeathAdderV3Pro",
+  "snapshot": "2026-12-30",
+  "physical_flash_verified": false,
+  "distributed_binaries": false,
+  "files": [
+    {
+      "name": "DeathAdderV3Pro_00B700B6_FrameSync_MaxRF8dBm_v2.99.00.exe",
+      "bytes": 4755955,
+      "sha256": "b9fa88d9afd0905ae72fa63503f0af041ba357049b589186f886fcc6ef7d1d6a",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3Pro_00B700B6_FrameSync_v2.99.00.exe",
+      "bytes": 4755951,
+      "sha256": "85398319c1cb142750538f7fe1b1c8292fed598873c13411d9e2b592e70651d0",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3Pro_00B700B6_Rollback_v2.02.00.exe",
+      "bytes": 4754379,
+      "sha256": "e58504df3c3dc7caa571e4441a5c7e1451d16cc2c8ee77c0746bebb4bd971f7c",
+      "evidence": "reference-match"
+    }
+  ],
+  "builder": "build_dav3pro_framesync.py",
+  "builder_sha256": "9ca26fba1e956f8ef3bbfee30e1c2ac45b9fd4af34c9fc76e5fa8a92f2687041",
+  "stock_input": {
+    "name": "DeathAdderV3Pro_00B700B6_FirmwareUpdater_v2.02.00_r2.exe",
+    "sha256": "5ed5a01874006c814e74aa4713f3f4b7c71a60a31e0eb856eca89fbc51c0ea14"
+  },
+  "builder_line_endings": "LF"
+}
