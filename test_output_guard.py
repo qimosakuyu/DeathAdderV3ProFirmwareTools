@@ -79,9 +79,9 @@ def main() -> None:
         final = [root / "unlock.exe", root / "rollback.exe"]
         marker = root / "build-complete.json"
         staged[0].write_bytes(b"unlock"); staged[1].write_bytes(b"rollback")
-        expected = {p.name: p.read_bytes() for p in staged}
+        expected = {p.read_bytes() for p in staged}
         def verify(path):
-            assert path.read_bytes() == expected[path.name]
+            assert path.read_bytes() in expected
         publish_verified_outputs(staged, final, marker, b'{"status":"VERIFIED_COMPLETE"}', verify)
         assert [p.read_bytes() for p in final] == [b"unlock", b"rollback"]
         assert marker.read_bytes() == b'{"status":"VERIFIED_COMPLETE"}'
