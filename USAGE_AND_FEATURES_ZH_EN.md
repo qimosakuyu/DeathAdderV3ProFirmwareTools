@@ -18,9 +18,9 @@
 > **证据边界 / Evidence boundary**：以下功能描述仅反映源码与离线寄存器映射的设计意图；不证明实体设备已接受、功能已生效或性能已改善。所有真机刷写、重放、断电、无线与恢复行为均为 `NOT VERIFIED`。
 
 
-### 2.1 本仓库实际固件能力与 RAM 自动重放（炼狱蝰蛇 V3 Pro · 00B6/00B7/00C2/00C3 · PAW3950 · v2.02.00_r2 基线）
+### 2.1 本仓库源码候选能力与 RAM 重放路径（炼狱蝰蛇 V3 Pro · 00B6/00B7/00C2/00C3 · PAW3950 · v2.02.00_r2 基线）
 - **源码候选能力**：离线源码包含 `0B:86` SPI 读写、RAM 槽位重放及 PAW3950 多项寄存器映射；硬件帧同步候选由 `build_dav3pro_framesync.py` 离线合成。设备是否接受命令、重放及功能效果均未完成真机验证。
-- **配套驱动**: RazerConfig v1.0.7+（`DEV_SPI_ALLOW` 完整支持）。
+- **配套驱动源码路径**：RazerConfig 包含 `DEV_SPI_ALLOW` 设备分支；本型号识别、命令接受与硬件功能效果尚未完成真机验证。
 - **静态分析边界**：源码包含 0B:86 op=1/2/3/4 与 RAM 槽位重放候选路径；离线字节对照不能证明实体设备会重放。回滚候选的离线代码段匹配不等于真机可降级恢复。
 - **证据边界（RAM 候选）**：源码设计意图是在 RAM 中保存若干参数并在特定路径重放；DPI/回报率切换、休眠唤醒后的保持情况及断电行为均未完成真机验证，不作“安全无副作用”或自动保持承诺。
 - **English**: Source contains a candidate `0B:86` SPI path and 16-slot RAM replay logic. Device acceptance, replay after mode changes, power-cycle behavior, and physical rollback are **NOT VERIFIED**.
