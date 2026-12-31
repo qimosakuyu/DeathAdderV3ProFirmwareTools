@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 
-import build_dav3pro_exe_offline as builder
+from output_guard import ensure_new_output
 
 
 def main() -> None:
@@ -11,13 +11,19 @@ def main() -> None:
         sentinel = b"preserve-existing-output"
         output.write_bytes(sentinel)
         try:
-            builder.build_sfx(Path(td) / "missing-official.exe", output, None, "1.99.00")
+            ensure_new_output(output)
         except FileExistsError:
             pass
         else:
-            raise AssertionError("builder must refuse an existing output")
+            raise AssertionError("output guard must refuse an existing path")
         assert output.read_bytes() == sentinel
-    print("PASS DA V3 Pro output no-overwrite guard")
+        ensure_new_output(Path(td) / "new.exe")
+
+    source = Path(__file__).with_name("build_dav3pro_exe_offline.py").read_text(encoding="utf-8")
+    guard_at = source.index("ensure_new_output(output_exe)")
+    read_at = source.index("official_exe.read_bytes()", source.index("def build_sfx"))
+    assert guard_at < read_at, "builder must guard output before reading/building input"
+    print("PASS DA V3 Pro output guard and preflight ordering")
 
 
 if __name__ == "__main__":

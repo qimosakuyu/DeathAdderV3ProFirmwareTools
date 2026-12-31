@@ -12,6 +12,7 @@ import hashlib
 import io
 import os
 from pathlib import Path
+from output_guard import ensure_new_output
 import struct
 import sys
 import zipfile
@@ -90,8 +91,7 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: by
 
 
 def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str, raw: bytes | None = None) -> dict:
-    if os.path.lexists(output_exe):
-        raise FileExistsError(f"Output already exists; choose a new path to preserve the existing artifact: {output_exe}")
+    ensure_new_output(output_exe)
     if not official_exe.is_file():
         raise FileNotFoundError(f"Missing {official_exe}")
     if official_exe.resolve() == output_exe.resolve():
@@ -135,7 +135,8 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
 
     tmp_out = output_exe.with_name(f".{output_exe.name}.{os.getpid()}.tmp")
     try:
-        with open(tmp_out, "xb") as f:\n            f.write(final_exe)
+        with open(tmp_out, "xb") as f:
+            f.write(final_exe)
         rb = tmp_out.read_bytes()
         assert calc_pe_checksum(rb) == struct.unpack_from("<I", rb, csum_off)[0], "PE CheckSum mismatch"
         assert struct.unpack_from("<II", rb, dd_off + 32) == (0, 0), "Cert table not zeroed"
