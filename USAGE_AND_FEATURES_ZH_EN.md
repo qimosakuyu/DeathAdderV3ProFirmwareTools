@@ -26,14 +26,14 @@
 - **English**: Source contains a candidate `0B:86` SPI path and 16-slot RAM replay logic. Device acceptance, replay after mode changes, power-cycle behavior, and physical rollback are **NOT VERIFIED**.
 
 ### 2.2 传感器扫描帧率预设 / PAW3950 Sensor FPS Presets（`07:42` + `06:53` + `06:62`，共 8 档）
-- **全部可选档位**: 在 RazerConfig 中通过 0B:86 可实时切换 PAW3950 全部 8 个帧率预设档位：
+- **源码候选档位映射**：离线源码列出 PAW3950 的 8 组帧率寄存器候选；0B:86 命令是否被实体设备接受、RazerConfig 是否能实时切换均未验证：
   1. **20,000 FPS 目标值候选**（`0x11, 0x01, 0x01`）：源码映射目标寄存器值；实际采集帧率、动态降频、延迟及功耗均未实测。
-  2. **13,000 FPS 候选**（`0x1A, 0x01, 0x01`）：中高恒定帧率，兼顾跟手度与功耗发热。
-  3. **动态 / Dynamic**（`0x28, 0x03, 0x02`）：随手速自动变频，接近原厂平衡策略。
-  4. **出厂高帧 / Factory high**（`0x14, 0x01, 0x01`）：接近原厂竞技高帧参数。
-  5. **原厂运行时模式表 4 档**：固件高帧（`0x14, 0x02, 0x02`）、固件高 CPI（`0x25, 0x01, 0x01`）、固件模式 2（`0x28, 0x01, 0x01`）、固件低功耗（`0x28, 0x02, 0x01`），完整复刻雷蛇原厂多场景切档参数。
-- **大白话体感**: 平时打 FPS 追求丝滑跟手直接选 **20,000 FPS** 或 **出厂高帧**；无线想省电就切回 **动态** 或 **固件低功耗**。
-- **English**: Source maps eight candidate PAW3950 frame-rate register triplets (`07:42`, `06:53`, `06:62`), from locked **20,000 FPS** (`0x11, 1, 1`) and **13,000 FPS candidate** (`0x1A, 1, 1`) down to Dynamic and 4 stock runtime mode tables.
+  2. **13,000 FPS 标签候选**（`0x1A, 0x01, 0x01`）：仅为源码映射标签；实际采样率、跟手度及功耗均未测量。
+  3. **动态字段候选**（`0x28, 0x03, 0x02`）：设备是否按手速动态变频及其策略均未验证。
+  4. **Factory-high 字段候选**（`0x14, 0x01, 0x01`）：仅为静态映射；与原厂参数是否一致及实际效果均未验证。
+  5. **运行时模式表候选 4 档**：源码列出以下四组值；是否与零售原厂模式一致、设备是否执行及各模式行为均未验证：固件高帧（`0x14, 0x02, 0x02`）、固件高 CPI（`0x25, 0x01, 0x01`）、固件模式 2（`0x28, 0x01, 0x01`）、固件低功耗（`0x28, 0x02, 0x01`）。
+- **使用建议**：目前没有真机采样率、延迟、功耗或游戏体验数据，因此不推荐选择任何候选档位。
+- **English**: Source maps eight candidate PAW3950 register triplets (`07:42`, `06:53`, `06:62`). Labels such as 20,000/13,000 FPS, Dynamic, and stock runtime modes are source-level interpretations only; actual capture rate, device acceptance, switching, latency, and power impact are **NOT VERIFIED**.
 
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
 - **开了有什么用（ON）**: 传感器每次采样都对齐 USB/无线轮询节拍，慢速跟枪和横向微调的轨迹极其均匀平滑，消除采样与回报错位带来的微抖。
