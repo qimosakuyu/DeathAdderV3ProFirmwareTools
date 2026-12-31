@@ -142,3 +142,19 @@ jobs:
       - name: Run pure-offline output no-overwrite regression
         shell: bash
         run: python -B test_output_guard.py
+  output-transaction-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run real filesystem publication and ownership regressions
+        shell: bash
+        run: python -B test_output_guard.py
