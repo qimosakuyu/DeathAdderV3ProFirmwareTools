@@ -138,3 +138,7 @@ jobs:
 
           print(f"PASS CI gate: {len(files)} files, {len(py_files)} py compiled, {json_count} json valid, 0 BOM, 0 leaks, 0 forbidden binaries")
           PY
+
+      - name: Run pure-offline output no-overwrite regression
+        shell: bash
+        run: python -B test_output_guard.py
