@@ -177,7 +177,7 @@ def publish_output_pair(staged_paths: list[Path], final_paths: list[Path], marke
         records.append(record)
         expected[path.name] = (len(raw), record["sha256"])
     marker_bytes = (json.dumps({"status": "VERIFIED_COMPLETE", "artifacts": records},
-                               ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+                               ensure_ascii=False, indent=2)).encode("utf-8")
 
     def verify(path: Path) -> None:
         raw = path.read_bytes()
@@ -208,6 +208,7 @@ def main() -> None:
     unlock_out = out_dir / f"DeathAdderV3Pro_00B700B6_Unlock_v{UPGRADE_GATE_VER}.exe"
     rollback_out = out_dir / f"DeathAdderV3Pro_00B700B6_Rollback_v{STOCK_VER}.exe"
 
+    out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".r3-dav3pro-", dir=out_dir) as stage_dir:
         stage = Path(stage_dir)
         staged_unlock, staged_rollback = stage / unlock_out.name, stage / rollback_out.name
