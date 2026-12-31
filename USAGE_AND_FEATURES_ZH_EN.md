@@ -27,19 +27,19 @@
 
 ### 2.2 传感器扫描帧率预设 / PAW3950 Sensor FPS Presets（`07:42` + `06:53` + `06:62`，共 8 档）
 - **全部可选档位**: 在 RazerConfig 中通过 0B:86 可实时切换 PAW3950 全部 8 个帧率预设档位：
-  1. **20,000 FPS**（`0x11, 0x01, 0x01`）：锁定满血超高扫描帧率，彻底取消低速动态降帧，慢速微调与突然甩枪起手最跟手（无线耗电最高）。
+  1. **20,000 FPS 目标值候选**（`0x11, 0x01, 0x01`）：源码映射目标寄存器值；实际采集帧率、动态降频、延迟及功耗均未实测。
   2. **13,000 FPS 候选**（`0x1A, 0x01, 0x01`）：中高恒定帧率，兼顾跟手度与功耗发热。
   3. **动态 / Dynamic**（`0x28, 0x03, 0x02`）：随手速自动变频，接近原厂平衡策略。
   4. **出厂高帧 / Factory high**（`0x14, 0x01, 0x01`）：接近原厂竞技高帧参数。
   5. **原厂运行时模式表 4 档**：固件高帧（`0x14, 0x02, 0x02`）、固件高 CPI（`0x25, 0x01, 0x01`）、固件模式 2（`0x28, 0x01, 0x01`）、固件低功耗（`0x28, 0x02, 0x01`），完整复刻雷蛇原厂多场景切档参数。
 - **大白话体感**: 平时打 FPS 追求丝滑跟手直接选 **20,000 FPS** 或 **出厂高帧**；无线想省电就切回 **动态** 或 **固件低功耗**。
-- **English**: Unlocks 8 verified PAW3950 frame-rate register triplets (`07:42`, `06:53`, `06:62`), from locked **20,000 FPS** (`0x11, 1, 1`) and **13,000 FPS candidate** (`0x1A, 1, 1`) down to Dynamic and 4 stock runtime mode tables.
+- **English**: Source maps eight candidate PAW3950 frame-rate register triplets (`07:42`, `06:53`, `06:62`), from locked **20,000 FPS** (`0x11, 1, 1`) and **13,000 FPS candidate** (`0x1A, 1, 1`) down to Dynamic and 4 stock runtime mode tables.
 
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
 - **开了有什么用（ON）**: 传感器每次采样都对齐 USB/无线轮询节拍，慢速跟枪和横向微调的轨迹极其均匀平滑，消除采样与回报错位带来的微抖。
-- **关了有什么用（OFF）**: 传感器按自身自由频率出数，主机来查直接拿最新值，理论极限延迟少约半个轮询周期。
-- **大白话体感**: 1000Hz 原装接收器下开启 Motion Sync 理论平均多约 0.5ms（最坏 1.0ms）；搭配 HyperPolling 8K 接收器跑 8000Hz 时平均仅约 0.06ms（最坏 0.125ms），几乎无感。 追求跟枪稳就开，追求极限低延迟或习惯无同步原生手感就关。
-- **English**: Locks SPI frame sampling to USB SOF / 2.4GHz RF polling intervals (`0D:48` bit0) for smoother tracking at the cost of up to half a polling interval (~0.5ms avg / 1.0ms max at 1000Hz; ~0.06ms avg / 0.125ms max at 8000Hz).
+- **关了有什么用（OFF）**: 源码选择异步采样候选；半个轮询周期仅为理想相位估算，不是端到端延迟实测。
+- **大白话体感**: 0.5ms / 1.0ms（1000Hz）及 0.06ms / 0.125ms（8000Hz）仅为理想相位模型估算，不是端到端延迟测量。同步效果、轨迹变化与主观感受均未实测，不提供使用推荐。
+- **English**: Requests SPI sampling alignment to USB SOF / 2.4GHz RF polling (`0D:48` bit0). Device behavior, jitter, and end-to-end latency are **NOT VERIFIED**; half-period values are theoretical estimates.
 
 ### 2.4 动态降频抑制 / CPI Downshift Disable（`05:44` bit6，默认 / 关闭）
 - **默认（`0x00`）**: 允许传感器在低速微动时按原厂策略动态下调内部采样/跟踪倍率以省电。
@@ -57,7 +57,7 @@
 
 ### 2.6 静止微动死区 / Static Deadzone（`06:6B` bit0..5，共 3 档）
 - **全部可选档位**:
-  1. **全关 Raw**（`0x00`）：彻底关闭静止防抖死区，手指哪怕移动 1 像素级微距也立刻响应，微调最跟手。
+  1. **Raw 候选**（`0x00`）：源码选择关闭死区候选；实际阈值、静止漂移与微调响应均未实测。
   2. **轻度（原厂）**（`0x20`）：过滤极轻微的手部脉搏或垫面纹路杂讯，保持原厂默认稳度。
   3. **强防震（Steady）**（`0x3F`）：加大静止过滤阈值，适合桌面有音箱/风扇共振或超高 DPI 下静止漂移的场景。
 - **大白话体感**: 追求极致微调手感选 **全关 Raw**；如果桌面容易晃导致准星自己跳，选 **强防震**。
@@ -65,7 +65,7 @@
 
 ### 2.7 高 DPI 平滑（波纹控制） / High-DPI Smoothing & Ripple Control（`0D:4F` mask `0x83`，共 4 档）
 - **全部可选档位**:
-  1. **全关 Raw**（`0x00`）：零滤波延迟，传感器原始位移直出（400–3200 DPI 玩家首选）。
+  1. **Raw 候选**（`0x00`）：源码选择关闭平滑候选；滤波路径、端到端延迟及不同 DPI 下的轨迹均未测量。
   2. **轻度（原厂）**（`0x80`）：原厂轻微高 DPI 平滑。
   3. **中度（Medium）**（`0x81`）：中等滤波强度，压制高 DPI 光学噪点。
   4. **重度（Heavy）**（`0x82`）：强滤波平滑，适合极高 DPI（6400+）下消除光标锯齿抖动，但会引入一定多帧平滑滞后。
@@ -79,9 +79,9 @@
 
 ### 2.9 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
 - **开了有什么用（ON）**: 源码请求设置 PAW3950 `00:40` bit7；实体设备是否接受、Rest 状态变化及首帧唤醒延迟均未验证。
-- **关了有什么用（OFF）**: 关闭禁用休眠（原厂默认）：鼠标静止片刻后自动进入低功耗休眠，大幅延长无线续航，轻微移动即可唤醒。
-- **大白话体感**: 打狙架点几秒不动再突然拉枪，开启禁用休眠可彻底消除唤醒那一下的发滞感；代价是无线掉电会明显变快，建议日常办公关闭、打排位时开启。
-- **English**: Sets `00:40` bit7 to prevent entering low-power Rest states, eliminating first-frame wake latency after holding an angle.
+- **关了有什么用（OFF）**: 源码选择原厂默认值候选；实际 Rest 状态、唤醒条件与无线续航变化均未实测。
+- **大白话体感**: 该选项旨在请求改变传感器 Run/Rest 状态；首帧唤醒延迟与无线功耗变化均未测量，不作“彻底消除”承诺或场景推荐。
+- **English**: Requests a change to `00:40` bit7. Device acceptance, Rest-state transitions, and first-frame wake latency are **NOT VERIFIED**.
 
 ## 3. 离线构建与验证边界 / Offline Build & Validation Boundary
 
