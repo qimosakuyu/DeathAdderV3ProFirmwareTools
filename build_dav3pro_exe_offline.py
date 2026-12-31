@@ -90,10 +90,12 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: by
 
 
 def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str, raw: bytes | None = None) -> dict:
-    if not (official_exe.is_file()):
-        raise RuntimeError(f"Missing {official_exe}")
-    if not (official_exe.resolve() != output_exe.resolve()):
-        raise RuntimeError("Refusing to overwrite official EXE")
+    if os.path.lexists(output_exe):
+        raise FileExistsError(f"Output already exists; choose a new path to preserve the existing artifact: {output_exe}")
+    if not official_exe.is_file():
+        raise FileNotFoundError(f"Missing {official_exe}")
+    if official_exe.resolve() == output_exe.resolve():
+        raise ValueError("Refusing to overwrite official EXE")
 
     if raw is None:
         raw = official_exe.read_bytes()
@@ -133,7 +135,7 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
 
     tmp_out = output_exe.with_name(f".{output_exe.name}.{os.getpid()}.tmp")
     try:
-        tmp_out.write_bytes(final_exe)
+        with open(tmp_out, "xb") as f:\n            f.write(final_exe)
         rb = tmp_out.read_bytes()
         assert calc_pe_checksum(rb) == struct.unpack_from("<I", rb, csum_off)[0], "PE CheckSum mismatch"
         assert struct.unpack_from("<II", rb, dd_off + 32) == (0, 0), "Cert table not zeroed"
@@ -148,7 +150,8 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
         rb_dev2 = decode_ihex(rb_entries, "Dev2FWLine")
         assert rb_dev2 == expected_dev2, "Dev2 mismatch"
         diffs = sum(1 for a, b in zip(off_dev2, rb_dev2) if a != b)
-        os.replace(tmp_out, output_exe)
+        os.link(tmp_out, output_exe)
+        os.unlink(tmp_out)
         return {
             "path": str(output_exe),
             "size": len(rb),
