@@ -12,7 +12,7 @@ import hashlib
 import io
 import os
 from pathlib import Path
-from output_guard import ensure_new_output
+from output_guard import ensure_new_output, create_owned_temp, cleanup_owned_temp
 import struct
 import sys
 import zipfile
@@ -133,9 +133,9 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
     csum_off = pe_off + 24 + 64
     struct.pack_into("<I", final_exe, csum_off, calc_pe_checksum(final_exe))
 
-    tmp_out = output_exe.with_name(f".{output_exe.name}.{os.getpid()}.tmp")
+    tmp_out, tmp_stream, tmp_identity = create_owned_temp(output_exe)
     try:
-        with open(tmp_out, "xb") as f:
+        with tmp_stream as f:
             f.write(final_exe)
         rb = tmp_out.read_bytes()
         assert calc_pe_checksum(rb) == struct.unpack_from("<I", rb, csum_off)[0], "PE CheckSum mismatch"
@@ -163,8 +163,7 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
             "dev2_sha256": hashlib.sha256(rb_dev2).hexdigest(),
         }
     finally:
-        if os.path.lexists(tmp_out):
-            tmp_out.unlink()
+        cleanup_owned_temp(tmp_out, tmp_identity)
 
 
 def main() -> None:
