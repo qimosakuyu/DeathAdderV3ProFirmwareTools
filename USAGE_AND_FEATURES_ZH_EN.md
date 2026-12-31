@@ -74,11 +74,11 @@
 
 ### 2.8 直线修正 / Angle Snapping（`00:56`，开 `0x0D` / 关 `0x00`）
 - **开了有什么用（ON，`0x0D`）**: 传感器把接近水平或垂直的轻微手抖强行拉直，画直线或纯横拉爆头线更稳。
-- **关了有什么用（OFF，`0x00`，FPS 推荐）**: 100% 输出真实手部轨迹，斜向微调和精细跟枪完全不被算法吸附干预。
+- **关了有什么用（OFF，`0x00`）**: 选择源码映射的未启用值；是否获得未经滤波的实体轨迹、是否存在其他固件处理均未测量，不作“100% 原始轨迹”承诺。
 - **English**: On-sensor angle snapping (`00:56`: `0x0D` ON vs `0x00` OFF). Keep OFF for raw FPS aim.
 
 ### 2.9 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
-- **开了有什么用（ON）**: 阻止传感器从 Run 态切入 Rest1/Rest2/Rest3 低功耗降频态，架枪静止几秒后瞬间拉枪零唤醒延迟。
+- **开了有什么用（ON）**: 源码请求设置 PAW3950 `00:40` bit7；实体设备是否接受、Rest 状态变化及首帧唤醒延迟均未验证。
 - **关了有什么用（OFF）**: 关闭禁用休眠（原厂默认）：鼠标静止片刻后自动进入低功耗休眠，大幅延长无线续航，轻微移动即可唤醒。
 - **大白话体感**: 打狙架点几秒不动再突然拉枪，开启禁用休眠可彻底消除唤醒那一下的发滞感；代价是无线掉电会明显变快，建议日常办公关闭、打排位时开启。
 - **English**: Sets `00:40` bit7 to prevent entering low-power Rest states, eliminating first-frame wake latency after holding an angle.
