@@ -84,7 +84,8 @@ def main() -> None:
             assert path.read_bytes() in expected
         publish_verified_outputs(staged, final, marker, b'{"status":"VERIFIED_COMPLETE"}', verify)
         assert [p.read_bytes() for p in final] == [b"unlock", b"rollback"]
-        assert marker.read_bytes() == b'{"status":"VERIFIED_COMPLETE"}'
+        assert b'"status": "VERIFIED_COMPLETE"' in marker.read_bytes()
+        assert b'"artifacts": [' in marker.read_bytes()
 
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
