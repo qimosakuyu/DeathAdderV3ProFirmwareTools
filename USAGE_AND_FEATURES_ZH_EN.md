@@ -13,7 +13,7 @@
 - **配套仓库 / Companion Repo**: https://github.com/qimosakuyu/RazerConfig
 - **开源协议 / License**: 自定义非商用与实质二次开发协议（可自用/改 UI/优化底层，严禁商用与原样搬运换皮，详见 LICENSE） / Non-Commercial & Substantive Derivative License (see LICENSE)
 
-## 2. 功能详解（真实寄存器 + 全部档位 + 大白话手感 / Detailed Features）
+## 2. 功能详解（源码寄存器候选与验证边界 / Source Candidates & Evidence Boundary）
 
 > **证据边界 / Evidence boundary**：以下功能描述仅反映源码与离线寄存器映射的设计意图；不证明实体设备已接受、功能已生效或性能已改善。所有真机刷写、重放、断电、无线与恢复行为均为 `NOT VERIFIED`。
 
@@ -36,46 +36,46 @@
 - **English**: Source maps eight candidate PAW3950 register triplets (`07:42`, `06:53`, `06:62`). Labels such as 20,000/13,000 FPS, Dynamic, and stock runtime modes are source-level interpretations only; actual capture rate, device acceptance, switching, latency, and power impact are **NOT VERIFIED**.
 
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
-- **开了有什么用（ON）**: 传感器每次采样都对齐 USB/无线轮询节拍，慢速跟枪和横向微调的轨迹极其均匀平滑，消除采样与回报错位带来的微抖。
+- **开启字段候选（ON）**：源码请求将采样与 USB/无线轮询节拍对齐；设备是否执行、抖动/轨迹变化及端到端延迟均未测量。
 - **关了有什么用（OFF）**: 源码选择异步采样候选；半个轮询周期仅为理想相位估算，不是端到端延迟实测。
 - **大白话体感**: 0.5ms / 1.0ms（1000Hz）及 0.06ms / 0.125ms（8000Hz）仅为理想相位模型估算，不是端到端延迟测量。同步效果、轨迹变化与主观感受均未实测，不提供使用推荐。
 - **English**: Requests SPI sampling alignment to USB SOF / 2.4GHz RF polling (`0D:48` bit0). Device behavior, jitter, and end-to-end latency are **NOT VERIFIED**; half-period values are theoretical estimates.
 
 ### 2.4 动态降频抑制 / CPI Downshift Disable（`05:44` bit6，默认 / 关闭）
-- **默认（`0x00`）**: 允许传感器在低速微动时按原厂策略动态下调内部采样/跟踪倍率以省电。
-- **关闭降频（`0x40`）**: 禁止 PAW3950 低速自动降频，极慢速微调准星时手感与高速拉枪保持完全一致，减少“慢拉发肉”的感觉。
-- **English**: Toggles PAW3950 low-speed internal downshifting (`05:44` bit6: `0x00` default vs `0x40` disabled) so slow micro-adjustments feel as crisp as fast flicks.
+- **默认值候选（`0x00`）**：源码将该值映射为默认状态；设备端是否启用动态降频及功耗行为均未验证。
+- **关闭降频字段候选（`0x40`）**：源码映射 bit6 值；设备端是否停止降频、不同速度下的灵敏度变化与功耗影响均未实测。
+- **English**: Source maps a candidate PAW3950 `05:44` bit6 value (`0x00` / `0x40`). Device acceptance, downshift behavior, sensitivity, and power impact are **NOT VERIFIED**.
 
 ### 2.5 落地响应 / Landing Response（`0C:4D` + `18:54`，共 4 档）
-- **全部可选档位**:
-  1. **6.25 ms 极短（Raw）**（`0x02 / 0x02`）：鼠标落回垫子瞬间几乎零等待立刻恢复追踪，低敏 FPS 频繁抬鼠拉枪绝不吞前几毫米位移。
-  2. **12.5 ms 适中（Balanced）**（`0x04 / 0x04`）：兼顾极速恢复与轻微防落地抖动，适合多数竞技玩家。
-  3. **450 ms 原厂（Stock）**（`0x90 / 0x90`）：原厂保守防误触窗口，落鼠后需要更长稳态确认，容易在快速拍鼠时感到短暂发滞。
-  4. **固件高 CPI**（`0x10 / 0x10`）：原厂高 CPI 模式对应的中等响应档。
-- **大白话体感**: 打 CS2 / 瓦罗兰特 / Apex 经常需要大范围抬鼠回中（低敏 Arm Aim）的玩家，把落地响应从原厂 450 ms 切到 **6.25 ms** 或 **12.5 ms** 提升非常明显。
-- **English**: Controls how quickly tracking resumes after setting the mouse back down (`0C:4D` + `18:54`): **6.25 ms Raw** (`0x02`), **12.5 ms Balanced** (`0x04`), **450 ms Stock** (`0x90`), or **FW High-CPI** (`0x10`).
+- **源码候选值**:
+  1. **6.25 ms 标签候选（Raw）**（`0x02 / 0x02`）：6.25 ms 仅为源码/参数标签；实际恢复时间、位移丢失与轨迹均未测量。
+  2. **12.5 ms 标签候选（Balanced）**（`0x04 / 0x04`）：12.5 ms 仅为源码/参数标签；实际恢复时间与抖动行为均未测量。
+  3. **450 ms 标签候选（Stock）**（`0x90 / 0x90`）：450 ms 仅为源码/参数标签；与零售原厂默认值是否一致及实际恢复行为均未验证。
+  4. **固件高 CPI 字段候选**（`0x10 / 0x10`）：源码将其关联至高 CPI 模式；设备端关联及响应行为均未验证。
+- **参数说明**：这些值仅为源码候选映射；落地恢复时间、首段位移、抖动与游戏体验均未实测，不提供游戏场景推荐。
+- **English**: Source maps four candidate landing-response pairs at `0C:4D` and `18:54`. The 6.25/12.5/450 ms labels are not hardware timing measurements; actual tracking recovery and device behavior are **NOT VERIFIED**.
 
 ### 2.6 静止微动死区 / Static Deadzone（`06:6B` bit0..5，共 3 档）
-- **全部可选档位**:
+- **源码候选值**:
   1. **Raw 候选**（`0x00`）：源码选择关闭死区候选；实际阈值、静止漂移与微调响应均未实测。
-  2. **轻度（原厂）**（`0x20`）：过滤极轻微的手部脉搏或垫面纹路杂讯，保持原厂默认稳度。
-  3. **强防震（Steady）**（`0x3F`）：加大静止过滤阈值，适合桌面有音箱/风扇共振或超高 DPI 下静止漂移的场景。
-- **大白话体感**: 追求极致微调手感选 **全关 Raw**；如果桌面容易晃导致准星自己跳，选 **强防震**。
-- **English**: Adjusts the stationary micro-jitter deadzone (`06:6B` mask `0x3F`): **Off / Raw** (`0x00`), **Clean / Stock** (`0x20`), or **Steady** (`0x3F`).
+  2. **轻度字段候选**（`0x20`）：滤波阈值、与原厂默认值的一致性及实际效果均未测量。
+  3. **强防震字段候选**（`0x3F`）：阈值与桌面振动抑制效果未测量，不作场景推荐。
+- **参数说明**：Raw/Stock/Steady 为源码候选标签；静止阈值、漂移与微调响应均未实测，不提供档位推荐。
+- **English**: Source maps three candidate values for `06:6B`. Device acceptance, deadzone thresholds, jitter suppression, and tracking effects are **NOT VERIFIED**.
 
 ### 2.7 高 DPI 平滑（波纹控制） / High-DPI Smoothing & Ripple Control（`0D:4F` mask `0x83`，共 4 档）
-- **全部可选档位**:
+- **源码候选值**:
   1. **Raw 候选**（`0x00`）：源码选择关闭平滑候选；滤波路径、端到端延迟及不同 DPI 下的轨迹均未测量。
-  2. **轻度（原厂）**（`0x80`）：原厂轻微高 DPI 平滑。
-  3. **中度（Medium）**（`0x81`）：中等滤波强度，压制高 DPI 光学噪点。
-  4. **重度（Heavy）**（`0x82`）：强滤波平滑，适合极高 DPI（6400+）下消除光标锯齿抖动，但会引入一定多帧平滑滞后。
+  2. **轻度字段候选**（`0x80`）：与零售原厂默认值的一致性及滤波效果均未验证。
+  3. **中度字段候选**（`0x81`）：滤波强度、噪点抑制与延迟效果均未测量。
+  4. **重度字段候选**（`0x82`）：滤波行为、抖动变化及多帧延迟均未测量，不作 DPI/游戏场景推荐。
 - **大白话说明**：源码映射 Raw/Light/Medium/Heavy 四组候选值；不同 DPI 下的滤波行为、抖动变化和端到端延迟均未实测，不提供档位或游戏场景推荐。
-- **English**: 4-step high-DPI ripple/smoothing filter (`0D:4F` mask `0x83`): **Off / Raw** (`0x00`), **Light / Stock** (`0x80`), **Medium** (`0x81`), and **Heavy** (`0x82`).
+- **English**: Source maps four candidate `0D:4F` values (`0x00`, `0x80`, `0x81`, `0x82`). Hardware acceptance, filtering behavior, and latency effects are **NOT VERIFIED**.
 
 ### 2.8 直线修正 / Angle Snapping（`00:56`，开 `0x0D` / 关 `0x00`）
-- **开了有什么用（ON，`0x0D`）**: 传感器把接近水平或垂直的轻微手抖强行拉直，画直线或纯横拉爆头线更稳。
+- **开启字段候选（ON，`0x0D`）**：源码映射角度修正值；实体设备是否执行预测滤波、轨迹变化及竞技影响均未测量。
 - **关了有什么用（OFF，`0x00`）**: 选择源码映射的未启用值；是否获得未经滤波的实体轨迹、是否存在其他固件处理均未测量，不作“100% 原始轨迹”承诺。
-- **English**: On-sensor angle snapping (`00:56`: `0x0D` ON vs `0x00` OFF). Keep OFF for raw FPS aim.
+- **English**: Source maps candidate angle-snapping values at `00:56` (`0x0D` / `0x00`). Device acceptance and tracking effects are **NOT VERIFIED**.
 
 ### 2.9 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
 - **开了有什么用（ON）**: 源码请求设置 PAW3950 `00:40` bit7；实体设备是否接受、Rest 状态变化及首帧唤醒延迟均未验证。
