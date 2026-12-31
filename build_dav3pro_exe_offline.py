@@ -152,7 +152,6 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
         assert rb_dev2 == expected_dev2, "Dev2 mismatch"
         diffs = sum(1 for a, b in zip(off_dev2, rb_dev2) if a != b)
         os.link(tmp_out, output_exe)
-        os.unlink(tmp_out)
         return {
             "path": str(output_exe),
             "size": len(rb),
