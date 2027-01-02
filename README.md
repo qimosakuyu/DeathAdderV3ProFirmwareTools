@@ -85,3 +85,14 @@ Get-FileHash ".\out\*.exe" -Algorithm SHA256
 - **免费防骗 / Free & Anti-Scam**：完整源码与脚本均在 GitHub 免费获取，严禁商用与二手平台付费倒卖；作者不提供付费售后，请警惕二次打包篡改。
 - **权利人通道与完整条款 / Contact & Full Terms**：权利人如有异议请通过 [GitHub Issues](https://github.com/qimosakuyu/DeathAdderV3ProFirmwareTools/issues) 联系核实处理；完整条款见 [DISCLAIMER.md](https://github.com/qimosakuyu/qimosakuyu/blob/main/DISCLAIMER.md)。
 <!-- LEGAL-NOTICE:END -->
+
+## 有线帧同步晚读预览 / Wired SOF Late-Read (Experimental Preview)
+
+- **功能说明**：新增有线 USB 帧同步晚读实验补丁（源码：`wired_lateread_dav3pro.c / .ld`），在有线模式下对齐 USB 主机轮询/取数节拍进行晚读以降低传输抖动；不修改无线接收器（Dev1）及配对区，不影响原有 `0B:86` 通道。
+- **离线构包与自检**：将环境变量 `RAZER_OFFICIAL_DIR` 指向你本地存放雷蛇官方升级包的目录后运行：
+  ```powershell
+  $env:RAZER_OFFICIAL_DIR = "<你的官方升级包目录>"
+  python test_dav3pro_tail_wired.py
+  python build_dav3pro_tail_wired.py
+  ```
+- **验证边界（未真机实刷）**：离线回归测试已全部通过（`6/6 PASS`），但当前状态为 **`physical_flash_verified = false`**（仅完成离线模拟与构包校验，**尚未经过真机刷写验证**）。请勿用于唯一主力鼠标，刷写风险自担。
